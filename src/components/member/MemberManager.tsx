@@ -1,0 +1,118 @@
+// 선생님·학생 목록 표와 추가·수정·삭제 동작을 관리한다.
+"use client";
+import { Fragment, useState } from "react";
+import { deleteMemberAction, saveMemberAction } from "@/action/member.action";
+import Input from "@/components/form/input/InputField";
+import Label from "@/components/form/Label";
+import Button from "@/components/ui/button/Button";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
+import { classTeachers, filterStudents, formatPhone, Member, MEMBER_FIELDS, MemberFieldKey, MemberRole, Option } from "@/lib/member";
+import MemberFormModal from "./MemberFormModal";
+import SearchSelect from "./SearchSelect";
+
+interface MemberManagerProps {
+  role: MemberRole;
+  title: string;
+  members: Member[];
+  options: Partial<Record<MemberFieldKey, Option[]>>;
+  points?: Record<number, number>; // 학생별 포인트 합계. 학생관리에서만 넘긴다.
+}
+
+const headClass = "whitespace-nowrap bg-gray-200 px-4 py-3 text-center text-theme-sm font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400";
+const cellClass = "whitespace-nowrap px-4 py-3 text-center text-theme-sm text-gray-700 dark:text-gray-300";
+const actionClass = "rounded-lg px-3 py-1 text-theme-sm font-medium text-white transition";
+
+export default function MemberManager({ role, title, members, options, points }: MemberManagerProps) {
+  const [search, setSearch] = useState({ school: "", classId: "", name: "" });
+  const shown = role === "S" ? filterStudents(members, search) : members;
+  const change = (patch: Partial<typeof search>) => setSearch((prev) => ({ ...prev, ...patch }));
+  const [form, setForm] = useState<{ member?: Member } | null>(null);
+  const fields = MEMBER_FIELDS[role];
+
+  const display = (member: Member, key: MemberFieldKey) => {
+    if (key === "teacher") return classTeachers(options.teacher ?? [], member.class).names;
+    const value = member[key] ?? "";
+    if (/^\d{11}$/.test(value) && (key === "phone" || key === "parentsPhone")) return formatPhone(value);
+    const label = options[key]?.find((o) => o.value === value)?.label;
+    return label ?? value;
+  };
+
+  const remove = async (member: Member) => {
+    if (!window.confirm(`${member.userName} ${title} 정보를 삭제할까요?`)) return;
+    const result = await deleteMemberAction(role, member.id);
+    if (!result.status) window.alert(result.error);
+  };
+
+  return (
+    <section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+          {title} 목록 ({shown.length}명)
+        </h3>
+        <Button size="sm" buttonType="button" onClick={() => setForm({})}>추가</Button>
+      </div>
+      {role === "S" && (
+        <div className="mb-3 grid gap-3 sm:grid-cols-3">
+          <div>
+            <Label htmlFor="searchSchool">학교명</Label>
+            <SearchSelect id="searchSchool" value={search.school} options={options.school ?? []} onChange={(school) => change({ school })} />
+          </div>
+          <div>
+            <Label htmlFor="searchClass">반</Label>
+            <SearchSelect id="searchClass" value={search.classId} options={options.class ?? []} onChange={(classId) => change({ classId })} />
+          </div>
+          <div>
+            <Label htmlFor="searchName">학생명</Label>
+            <Input id="searchName" value={search.name} onChange={(e) => change({ name: e.target.value })} />
+          </div>
+        </div>
+      )}
+      <div className="max-h-[65svh] overflow-auto rounded-xl border border-gray-200 dark:border-gray-800">
+        <Table>
+          <TableHeader className="sticky top-0">
+            <TableRow>
+              {fields.map((f) => (
+                <Fragment key={f.key}>
+                  <TableCell isHeader className={headClass}>{f.label}</TableCell>
+                  {points && f.key === "userName" && <TableCell isHeader className={headClass}>포인트</TableCell>}
+                </Fragment>
+              ))}
+              <TableCell isHeader className={headClass}>관리</TableCell>
+            </TableRow>
+          </TableHeader>
+          <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
+            {shown.map((member) => (
+              <TableRow key={member.id}>
+                {fields.map((f) => (
+                  <Fragment key={f.key}>
+                    <TableCell className={cellClass}>{display(member, f.key)}</TableCell>
+                    {points && f.key === "userName" && <TableCell className={`${cellClass} font-bold`}>{points[member.id] ?? 0}</TableCell>}
+                  </Fragment>
+                ))}
+                <TableCell className={cellClass}>
+                  <button type="button" className={`${actionClass} bg-brand-500 hover:bg-brand-600`} onClick={() => setForm({ member })}>수정</button>
+                  <button type="button" className={`${actionClass} ml-1 bg-error-500 hover:bg-error-600`} onClick={() => remove(member)}>삭제</button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        {shown.length === 0 && (
+          <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
+            {members.length === 0 ? `등록된 ${title} 정보가 없습니다.` : "검색 결과가 없습니다."}
+          </p>
+        )}
+      </div>
+      {form && (
+        <MemberFormModal
+          title={title}
+          fields={fields}
+          options={options}
+          member={form.member}
+          onSave={(values) => saveMemberAction(role, form.member?.id, values)}
+          onClose={() => setForm(null)}
+        />
+      )}
+    </section>
+  );
+}

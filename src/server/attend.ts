@@ -1,0 +1,77 @@
+// 출석부(마스터/디테일) 조회와 저장
+import "server-only";
+import { db } from "@/server/db";
+import { AttendEntry } from "@/lib/attend";
+import { ATTEND_POINT_SE, POINT_CODE, toPoint } from "@/lib/point";
+import { AttendMaster } from "@/types/types";
+
+export async function listAttends(attendDate: string): Promise<AttendMaster[]> {
+  return db.attendMaster.findMany({
+    where: { attendDate },
+    orderBy: [{ attendDate: "desc" }, { classId: "asc" }],
+    include: { attendDetail: { orderBy: { memberId: "asc" } } },
+  });
+}
+
+// 같은 날짜·반의 출석부가 있으면 고치고 없으면 만든다.
+export async function saveAttend(
+  classId: string,
+  attendDate: string,
+  entries: AttendEntry[],
+  userId: string,
+): Promise<{ pointMissing: boolean }> {
+  const now = new Date().toISOString();
+  const ids = (yn: "Y" | "N") => entries.filter((e) => e.attendYn === yn).map((e) => e.memberId);
+  const present = ids("Y");
+  const absent = ids("N");
+
+  return db.$transaction(async (tx) => {
+    // 출석 포인트를 출석부에 맞춘다. 같은 날짜에 이미 있으면 다시 넣지 않는다.
+    const where = { pointDate: attendDate, pointSe: ATTEND_POINT_SE };
+    if (absent.length > 0) await tx.pointMgt.deleteMany({ where: { ...where, userId: { in: absent } } });
+
+    let pointMissing = false;
+    if (present.length > 0) {
+      const code = await tx.codeDetail.findUnique({
+        where: { cdField_cdSysDef: { cdField: POINT_CODE, cdSysDef: ATTEND_POINT_SE } },
+      });
+      const point = Number(toPoint(code?.cdConn1 ?? undefined));
+      pointMissing = !point;
+      if (point) {
+        const saved = await tx.pointMgt.findMany({ where: { ...where, userId: { in: present } } });
+        const done = new Set(saved.map((p) => p.userId));
+        const data = present
+          .filter((memberId) => !done.has(memberId))
+          .map((memberId) => ({ ...where, userId: memberId, point, insertId: userId, insertDate: now }));
+        if (data.length > 0) await tx.pointMgt.createMany({ data });
+      }
+    }
+
+    const attend = await tx.attendMaster.findFirst({ where: { classId, attendDate } });
+    const inserted = { classId, insertId: userId, insertDate: now };
+
+    if (!attend) {
+      await tx.attendMaster.create({
+        data: {
+          attendDate,
+          ...inserted,
+          attendDetail: { create: entries.map((entry) => ({ ...entry, ...inserted })) },
+        },
+      });
+      return { pointMissing };
+    }
+
+    const { id } = attend;
+    const updated = { updateId: userId, updateDate: now };
+    await tx.attendMaster.update({ where: { id }, data: updated });
+
+    for (const { memberId, attendYn, bigo } of entries) {
+      await tx.attendDetail.upsert({
+        where: { id_memberId: { id, memberId } },
+        create: { id, memberId, attendYn, bigo, ...inserted },
+        update: { attendYn, bigo, classId, ...updated },
+      });
+    }
+    return { pointMissing };
+  });
+}

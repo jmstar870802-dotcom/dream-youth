@@ -1,0 +1,205 @@
+// dream-sheet-server schema의 복사본. 구조 변경은 서버에서만 하고 여기서는 generate만 한다.
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
+}
+
+model Sheet{
+  id  Int @id @default(autoincrement())
+  title String
+  key String
+  lyrics String
+  notation String
+  img_url String
+  createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) 
+
+  contiDtl ContiDtl[]
+}
+
+model Conti{
+  id  Int @id @default(autoincrement())
+  contiDate String
+  contiNote String
+  contiLeader String
+  createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) 
+
+  contiDtl ContiDtl[]
+}
+
+
+model ContiDtl{
+  id  Int @id @default(autoincrement())
+  contiNotation String?
+  conti_img_url String?
+  contiOrder Int
+  createdAt DateTime @default(now()) 
+  updatedAt DateTime @default(now()) 
+
+  ContiId Int
+  conti Conti @relation(fields: [ContiId], references: [id], onDelete: Cascade)
+  SheetId Int
+  sheet Sheet @relation(fields: [SheetId], references: [id], onDelete: Cascade)
+  
+}
+model Member {
+  id Int @id @default(autoincrement())
+  userId String
+  password String
+  userName String
+  birthday  String
+  phone String?
+  mngrSe String
+  gender String?
+  school String?
+  grade String?
+  class String?
+  parentsPhone String?
+  address String?
+  leader String?
+  teacher String?
+  registrDate String?
+  useYn String @default("Y")
+  insertId String?
+  insertDate String?
+  updateId String?
+  updateDate String?
+
+  leaders Leader[]
+}
+
+model Leader {
+  id Int @default(autoincrement())
+  LeaderId Int @unique
+  UseYn String
+  insertId String
+  insertDate String
+  updateId String?
+  updateDate String?
+
+  member Member @relation(fields: [LeaderId], references: [id], onDelete: Cascade)
+
+  @@id([id, LeaderId])
+}
+
+model CellMember{
+  id Int @id @default(autoincrement())
+  MemberId Int @unique
+
+  LeaderId Int
+}
+
+model ReportHeader{
+  id Int @id @default(autoincrement())
+
+  writeDt String
+  meetingPlace String
+  bigoMaster String
+  
+  LeaderId Int
+
+  reportContent ReportContent[]
+}
+
+model ReportContent{
+  id Int @id @default(autoincrement())
+  memberNm String
+  wesDay Boolean
+  sundayAf Boolean
+  sundayNt Boolean
+  cellMeeting Boolean
+  bigo String
+
+  reportId Int
+  reportHeader ReportHeader @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+
+model CodeMaster{
+  cdField String @id
+  nmField String
+  insertId String
+  insertDate DateTime @default(now())
+  updateId String?
+  updateDate DateTime @updatedAt
+
+  codeDetail CodeDetail[]
+}
+
+model CodeDetail{
+  cdSysDef String
+  nmSysDef String
+  cdConn1 String?
+  cdConn2 String?
+  cdConn3 String?
+  insertId String
+  insertDate DateTime @default(now())
+  updateId String?
+  updateDate DateTime @updatedAt
+
+  cdField String
+  codeMaster CodeMaster @relation(fields: [cdField], references: [cdField], onDelete: Cascade)
+
+  @@id([cdField, cdSysDef])
+}
+
+model ClassInfo{
+  classId String @id
+  className String
+  insertId String
+  insertDate DateTime @default(now())
+  updateId String?
+  updateDate DateTime @updatedAt
+}
+
+model AttendMaster{
+  id Int @id @default(autoincrement())
+  classId String
+  attendDate String
+  bigo String?
+  insertId String
+  insertDate String
+  updateId String?
+  updateDate String?
+
+  attendDetail AttendDetail[]
+}
+
+model AttendDetail{
+  id Int
+  classId String
+  memberId Int
+  attendYn String
+  bigo String?
+  insertId String
+  insertDate String
+  updateId String?
+  updateDate String?
+
+  attendMaster AttendMaster @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  @@id([id, memberId])
+}
+
+// 포인트관리
+model PointMgt{
+  id Int @id @default(autoincrement())
+  userId Int
+  pointDate String
+  pointSe String
+  point Int
+  insertId String
+  insertDate String
+  updateId String?
+  updateDate String?
+}
