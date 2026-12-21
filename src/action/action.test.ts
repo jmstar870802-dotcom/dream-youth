@@ -80,6 +80,12 @@ describe("action", () => {
     expect(data).toMatchObject({ mngrSe: "T", userId: "홍길동", password: "19900102", insertId: "u1" });
   });
 
+  it("없는 날짜의 생년월일은 저장하지 않는다", async () => {
+    const result = await saveMemberAction("T", 3, { userName: "a", birthday: "1990-02-31" });
+    expect(result.status).toBe(false);
+    expect(server.updateMember).not.toHaveBeenCalled();
+  });
+
   it("회원 수정은 암호를 바꾸지 않는다", async () => {
     await saveMemberAction("S", 3, { userName: "a", password: "x" });
     const [id, data] = server.updateMember.mock.calls[0];

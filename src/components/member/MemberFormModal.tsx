@@ -6,7 +6,7 @@ import Input from "@/components/form/input/InputField";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import type { ActionResult } from "@/lib/api";
-import { classTeachers, formatPhone, Member, MemberField, MemberFieldKey, Option } from "@/lib/member";
+import { classTeachers, formatDateText, formatPhone, Member, MemberField, MemberFieldKey, Option } from "@/lib/member";
 import SearchSelect from "./SearchSelect";
 
 interface MemberFormModalProps {
@@ -27,6 +27,7 @@ export default function MemberFormModal({ title, fields, options, member, onSave
     Object.fromEntries(
       fields.map(({ key, type }) => {
         const value = member?.[key] ?? (key === "useYn" ? "Y" : "");
+        if (type === "dateText" && /^\d{8}$/.test(value)) return [key, formatDateText(value)];
         return [key, type === "phone" && /^\d{11}$/.test(value) ? formatPhone(value) : value];
       }),
     ),
@@ -76,6 +77,10 @@ export default function MemberFormModal({ title, fields, options, member, onSave
 
     if (type === "phone") {
       return <Input id={key} type="tel" placeholder="000-0000-0000" value={value} onChange={(e) => change(formatPhone(e.target.value))} />;
+    }
+
+    if (type === "dateText") {
+      return <Input id={key} placeholder="YYYY-MM-DD" value={value} onChange={(e) => change(formatDateText(e.target.value))} />;
     }
 
     // 날짜 형식이 아닌 기존 값은 지워지지 않도록 글자 입력으로 보여준다.

@@ -16,7 +16,7 @@ export interface Option {
 export interface MemberField {
   key: MemberFieldKey;
   label: string;
-  type: "text" | "date" | "select" | "search" | "phone" | "classTeachers";
+  type: "text" | "date" | "dateText" | "select" | "search" | "phone" | "classTeachers";
   width?: "third" | "full"; // 팝업에서 차지하는 너비. 없으면 절반.
 }
 
@@ -26,6 +26,20 @@ export const ROLE_PATH: Record<MemberRole, string> = { T: "/teacher", S: "/stude
 export function formatPhone(value: string) {
   const digits = value.replace(/\D/g, "").slice(0, 11);
   return [digits.slice(0, 3), digits.slice(3, 7), digits.slice(7)].filter(Boolean).join("-");
+}
+
+// 숫자만 남겨 YYYY-MM-DD 형식으로 만든다.
+export function formatDateText(value: string) {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+  return [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6)].filter(Boolean).join("-");
+}
+
+// 비어 있거나 실제로 있는 YYYY-MM-DD 날짜인지 확인한다. (1990-02-31 같은 값은 거른다.)
+export function isValidDate(value: string) {
+  if (value === "") return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const d = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
 
 // 선생님은 학생이 고른 반을 맡은 사람들이다. 이름은 "홍길동, 임꺽정", 저장 값은 id를 쉼표로 잇는다.
@@ -52,13 +66,13 @@ export const MEMBER_FIELDS: Record<MemberRole, MemberField[]> = {
     { key: "userName", label: "성명", type: "text" },
     { key: "phone", label: "연락처", type: "phone" },
     { key: "class", label: "반", type: "search" },
-    { key: "birthday", label: "생년월일", type: "date" },
+    { key: "birthday", label: "생년월일", type: "dateText" },
     { key: "useYn", label: "사용구분", type: "select" },
   ],
   S: [
     { key: "userName", label: "성명", type: "text", width: "third" },
     { key: "gender", label: "성별", type: "select", width: "third" },
-    { key: "birthday", label: "생년월일", type: "date", width: "third" },
+    { key: "birthday", label: "생년월일", type: "dateText", width: "third" },
     { key: "school", label: "학교", type: "search" },
     { key: "grade", label: "학년", type: "select" },
     { key: "class", label: "반", type: "search" },
@@ -67,7 +81,7 @@ export const MEMBER_FIELDS: Record<MemberRole, MemberField[]> = {
     { key: "parentsPhone", label: "부모연락처", type: "phone" },
     { key: "address", label: "주소", type: "text", width: "full" },
     { key: "leader", label: "인도자", type: "text" },
-    { key: "registrDate", label: "등록일", type: "date" },
+    { key: "registrDate", label: "등록일", type: "dateText" },
   ],
 };
 

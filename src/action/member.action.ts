@@ -2,7 +2,7 @@
 "use server";
 import { randomUUID } from "crypto";
 import { fail, runAction } from "@/lib/api";
-import { MEMBER_FIELDS, MemberRole, ROLE_PATH } from "@/lib/member";
+import { isValidDate, MEMBER_FIELDS, MemberRole, ROLE_PATH } from "@/lib/member";
 import { createMember, deleteMember, updateMember } from "@/server/member";
 
 export async function saveMemberAction(
@@ -16,6 +16,9 @@ export async function saveMemberAction(
     data[key] = (values[key] ?? "").trim();
   }
   if (!data.userName) return fail("성명을 입력하세요.");
+  for (const { key, label, type } of MEMBER_FIELDS[role]) {
+    if (type === "dateText" && !isValidDate(data[key])) return fail(`${label}을(를) 올바른 날짜(YYYY-MM-DD)로 입력하세요.`);
+  }
 
   const path = ROLE_PATH[role];
   if (id !== undefined) {
