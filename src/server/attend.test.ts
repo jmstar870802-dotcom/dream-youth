@@ -1,6 +1,6 @@
 // 출석부 서버 함수 테스트
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { listAttends, saveAttend } from "@/server/attend";
+import { listAttends, listAttendsBetween, saveAttend } from "@/server/attend";
 
 const db = vi.hoisted(() => ({
   attendMaster: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
@@ -25,6 +25,16 @@ describe("attend", () => {
     await listAttends("2026-12-20");
     expect(db.attendMaster.findMany).toHaveBeenCalledWith({
       where: { attendDate: "2026-12-20" },
+      orderBy: [{ attendDate: "desc" }, { classId: "asc" }],
+      include: { attendDetail: { orderBy: { memberId: "asc" } } },
+    });
+  });
+
+  it("기간 조회는 시작일과 끝일을 포함한다", async () => {
+    db.attendMaster.findMany.mockResolvedValue([]);
+    await listAttendsBetween("2026-06-21", "2026-12-21");
+    expect(db.attendMaster.findMany).toHaveBeenCalledWith({
+      where: { attendDate: { gte: "2026-06-21", lte: "2026-12-21" } },
       orderBy: [{ attendDate: "desc" }, { classId: "asc" }],
       include: { attendDetail: { orderBy: { memberId: "asc" } } },
     });

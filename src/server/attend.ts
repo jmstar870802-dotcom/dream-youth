@@ -13,6 +13,15 @@ export async function listAttends(attendDate: string): Promise<AttendMaster[]> {
   });
 }
 
+// from~to(양 끝 포함) 기간의 출석부
+export async function listAttendsBetween(from: string, to: string): Promise<AttendMaster[]> {
+  return db.attendMaster.findMany({
+    where: { attendDate: { gte: from, lte: to } },
+    orderBy: [{ attendDate: "desc" }, { classId: "asc" }],
+    include: { attendDetail: { orderBy: { memberId: "asc" } } },
+  });
+}
+
 // 같은 날짜·반의 출석부가 있으면 고치고 없으면 만든다.
 export async function saveAttend(
   classId: string,
