@@ -24,13 +24,14 @@ const actionClass = "rounded-lg px-3 py-1 text-theme-sm font-medium text-white t
 
 // 학생 표 열 순서. 모바일은 반까지, 데스크탑은 선생님까지 왼쪽에 고정한다.
 const STUDENT_ORDER: MemberFieldKey[] = ["userName", "class", "school", "grade", "teacher", "gender", "birthday", "phone", "parentsPhone", "address", "leader", "registrDate"];
-const STICKY: Partial<Record<MemberFieldKey | "point", string>> = {
-  userName: "sticky left-0 z-10 w-[90px] min-w-[90px] max-w-[90px]",
-  point: "sticky left-[90px] z-10 w-[70px] min-w-[70px] max-w-[70px]",
-  class: "sticky left-[160px] z-10 w-[110px] min-w-[110px] max-w-[110px]",
-  school: "md:sticky md:left-[270px] md:z-10 md:w-[140px] md:min-w-[140px] md:max-w-[140px]",
-  grade: "md:sticky md:left-[410px] md:z-10 md:w-[70px] md:min-w-[70px] md:max-w-[70px]",
-  teacher: "md:sticky md:left-[480px] md:z-10 md:w-[120px] md:min-w-[120px] md:max-w-[120px]",
+// 고정 열은 padding(px-2 = 16px)을 포함한 너비를 딱 맞게 잡아야 left 오프셋이 어긋나지 않는다.
+const STICKY: Partial<Record<MemberFieldKey | "point", { cell: string; inner: string }>> = {
+  userName: { cell: "sticky left-0 z-10 w-[90px] min-w-[90px] max-w-[90px] px-2", inner: "w-[74px]" },
+  point: { cell: "sticky left-[90px] z-10 w-[70px] min-w-[70px] max-w-[70px] px-2", inner: "w-[54px]" },
+  class: { cell: "sticky left-[160px] z-10 w-[110px] min-w-[110px] max-w-[110px] px-2", inner: "w-[94px]" },
+  school: { cell: "px-4 md:sticky md:left-[270px] md:z-10 md:w-[140px] md:min-w-[140px] md:max-w-[140px] md:px-2", inner: "md:w-[124px]" },
+  grade: { cell: "px-4 md:sticky md:left-[410px] md:z-10 md:w-[70px] md:min-w-[70px] md:max-w-[70px] md:px-2", inner: "md:w-[54px]" },
+  teacher: { cell: "px-4 md:sticky md:left-[480px] md:z-10 md:w-[120px] md:min-w-[120px] md:max-w-[120px] md:px-2", inner: "md:w-[104px]" },
 };
 
 export default function MemberManager({ role, title, members, options, points }: MemberManagerProps) {
@@ -40,7 +41,15 @@ export default function MemberManager({ role, title, members, options, points }:
   const [form, setForm] = useState<{ member?: Member } | null>(null);
   const fields = MEMBER_FIELDS[role];
   const columns = role === "S" ? STUDENT_ORDER.map((key) => fields.find((f) => f.key === key)!) : fields;
-  const stick = (key: MemberFieldKey | "point", bg: string) => (role === "S" && STICKY[key] ? `${STICKY[key]} ${bg} overflow-hidden text-ellipsis` : "");
+  const sticky = (key: MemberFieldKey | "point") => (role === "S" ? STICKY[key] : undefined);
+  const cls = (base: string, key: MemberFieldKey | "point", bg = "") => {
+    const s = sticky(key);
+    return s ? `${base.replace("px-4", "")} ${s.cell} ${bg}` : base;
+  };
+  const inner = (key: MemberFieldKey | "point", content: React.ReactNode) => {
+    const s = sticky(key);
+    return s ? <div className={`${s.inner} truncate`}>{content}</div> : content;
+  };
 
   const display = (member: Member, key: MemberFieldKey) => {
     if (key === "teacher") return classTeachers(options.teacher ?? [], member.class).names;
@@ -87,8 +96,8 @@ export default function MemberManager({ role, title, members, options, points }:
             <TableRow>
               {columns.map((f) => (
                 <Fragment key={f.key}>
-                  <TableCell isHeader className={`${headClass} ${stick(f.key, "")}`}>{f.label}</TableCell>
-                  {points && f.key === "userName" && <TableCell isHeader className={`${headClass} ${stick("point", "")}`}>포인트</TableCell>}
+                  <TableCell isHeader className={cls(headClass, f.key)}>{inner(f.key, f.label)}</TableCell>
+                  {points && f.key === "userName" && <TableCell isHeader className={cls(headClass, "point")}>{inner("point", "포인트")}</TableCell>}
                 </Fragment>
               ))}
               <TableCell isHeader className={headClass}>관리</TableCell>
@@ -99,8 +108,8 @@ export default function MemberManager({ role, title, members, options, points }:
               <TableRow key={member.id}>
                 {columns.map((f) => (
                   <Fragment key={f.key}>
-                    <TableCell className={`${cellClass} ${stick(f.key, "bg-white dark:bg-gray-900")}`}>{display(member, f.key)}</TableCell>
-                    {points && f.key === "userName" && <TableCell className={`${cellClass} font-bold ${stick("point", "bg-white dark:bg-gray-900")}`}>{points[member.id] ?? 0}</TableCell>}
+                    <TableCell className={cls(cellClass, f.key, "bg-white dark:bg-gray-900")}>{inner(f.key, display(member, f.key))}</TableCell>
+                    {points && f.key === "userName" && <TableCell className={cls(`${cellClass} font-bold`, "point", "bg-white dark:bg-gray-900")}>{inner("point", points[member.id] ?? 0)}</TableCell>}
                   </Fragment>
                 ))}
                 <TableCell className={cellClass}>
