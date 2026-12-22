@@ -144,8 +144,8 @@ export default function AttendManager({ date, classes, selected, students, saved
                 <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
                   {selected ? `${classes.find((c) => c.classId === selected)?.className} 학생` : "학생 리스트"}
                 </h3>
-                <div className="w-[100px]">
-                  <Input id="studentSearch" placeholder="학생명" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
+                <div className="w-[200px]">
+                  <Input id="studentSearch" className="!h-7 !py-0" placeholder="학생명 검색" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
                 </div>
               </div>
               {selected && students.length > 0 && (
