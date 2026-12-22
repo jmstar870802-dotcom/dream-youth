@@ -45,6 +45,7 @@ const normalize = (text: string) => text.replace(/\s/g, "").toLowerCase();
 export default function AttendManager({ date, classes, selected, students, savedAt, isClassFixed }: AttendManagerProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [studentQuery, setStudentQuery] = useState("");
   const [draft, setDraft] = useState<{ key: string; rows: AttendStudent[] } | null>(null);
   const [notice, setNotice] = useState<SaveNotice | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -53,6 +54,8 @@ export default function AttendManager({ date, classes, selected, students, saved
   const key = `${date}|${selected}|${savedAt}`;
   const isDirty = draft?.key === key;
   const rows = isDirty ? draft.rows : students;
+  // 학생 검색은 보이는 명단만 걸러내고, 저장은 항상 전체 명단으로 한다.
+  const shownRows = rows.filter((r) => normalize(r.name).includes(normalize(studentQuery)));
   const attendCount = rows.filter((r) => r.attendYn === "Y").length;
   const found = classes.filter((c) => [c.className, c.teachers].some((text) => normalize(text).includes(normalize(query))));
 
@@ -148,6 +151,9 @@ export default function AttendManager({ date, classes, selected, students, saved
             </div>
             <Button size="sm" buttonType="button" onClick={save} disabled={!selected || rows.length === 0 || isPending}>{isPending ? "저장 중" : "저장"}</Button>
           </div>
+          <div className="mb-3">
+            <Input id="studentSearch" placeholder="학생명 검색" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
+          </div>
           {notice && (
             <p role="status" className={`mb-3 rounded-lg border px-4 py-3 text-sm font-medium ${noticeClass[notice.type]}`}>
               {notice.text}
@@ -163,7 +169,7 @@ export default function AttendManager({ date, classes, selected, students, saved
                 </TableRow>
               </TableHeader>
               <TableBody className="divide-y divide-gray-100 max-md:block max-md:space-y-2 max-md:divide-y-0 max-md:bg-gray-100 max-md:p-1.5 dark:divide-white/[0.05] dark:max-md:bg-black/30">
-                {rows.map((r) => (
+                {shownRows.map((r) => (
                   <TableRow key={`${key}|${r.memberId}`} className="max-md:flex max-md:flex-col max-md:rounded-xl max-md:border max-md:border-l-4 max-md:border-gray-300 max-md:border-l-brand-500 max-md:bg-white max-md:py-2 max-md:shadow-sm dark:max-md:border-gray-700 dark:max-md:border-l-brand-400 dark:max-md:bg-gray-900">
                     <TableCell className={`${cellClass} whitespace-nowrap text-center max-md:flex max-md:gap-3 max-md:py-1.5`}>
                       <MobileLabel text="학생명" />
@@ -185,6 +191,9 @@ export default function AttendManager({ date, classes, selected, students, saved
                 ))}
               </TableBody>
             </Table>
+            {rows.length > 0 && shownRows.length === 0 && (
+              <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">검색 결과가 없습니다.</p>
+            )}
             {rows.length === 0 && (
               <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">
                 {selected ? "이 반에 등록된 학생이 없습니다." : isClassFixed ? "담당하는 반이 없습니다." : "왼쪽에서 반을 선택하세요."}
