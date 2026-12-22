@@ -6,7 +6,7 @@ import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
-import { classTeachers, filterStudents, formatPhone, Member, MEMBER_FIELDS, MemberFieldKey, MemberRole, Option } from "@/lib/member";
+import { classTeachers, filterStudents, formatDateText, formatPhone, Member, MEMBER_FIELDS, MemberFieldKey, MemberRole, Option } from "@/lib/member";
 import MemberFormModal from "./MemberFormModal";
 import SearchSelect from "./SearchSelect";
 
@@ -33,6 +33,7 @@ export default function MemberManager({ role, title, members, options, points }:
     if (key === "teacher") return classTeachers(options.teacher ?? [], member.class).names;
     const value = member[key] ?? "";
     if (/^\d{11}$/.test(value) && (key === "phone" || key === "parentsPhone")) return formatPhone(value);
+    if ((key === "birthday" || key === "registrDate") && /^\d{8}$/.test(value)) return formatDateText(value);
     const label = options[key]?.find((o) => o.value === value)?.label;
     return label ?? value;
   };
