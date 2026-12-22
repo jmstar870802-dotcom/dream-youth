@@ -6,6 +6,7 @@ import { listClasses } from "@/server/class";
 import { getCode } from "@/server/code";
 import { listMembers } from "@/server/member";
 import { sumPoints } from "@/server/point";
+import { teacherClassId } from "@/lib/attend";
 import { authOptions } from "@/lib/auth";
 import { GENDER_OPTIONS, Member, MemberFieldKey, MemberRole, Option, USE_OPTIONS } from "@/lib/member";
 
@@ -14,7 +15,8 @@ const GRADE_CODE = "A002";
 
 export async function loadMemberPage(role: MemberRole) {
   // 개인정보 화면이므로 로그인한 사용자만 볼 수 있다.
-  if (!(await getServerSession(authOptions))) redirect("/signin");
+  const session = await getServerSession(authOptions);
+  if (!session) redirect("/signin");
 
   let members: Member[] = [];
   let options: Partial<Record<MemberFieldKey, Option[]>> = {};
@@ -36,7 +38,9 @@ export async function loadMemberPage(role: MemberRole) {
     ]);
     const safe: Member[] = all;
     safe.sort((a, b) => a.userName.localeCompare(b.userName, "ko"));
-    members = safe.filter((m) => m.mngrSe === role);
+    // 선생님이 학생관리를 열면 담당 반의 학생만 보여 준다. 담당 반이 없으면 아무도 보이지 않는다.
+    const fixedClassId = role === "S" ? teacherClassId(session.user, all) : null;
+    members = safe.filter((m) => m.mngrSe === role && (fixedClassId === null || (fixedClassId !== "" && m.class === fixedClassId)));
     points = sums;
     options = {
       class: classes.map((c) => ({ value: c.classId, label: c.className })),
