@@ -19,6 +19,7 @@ export interface NewcomerRow {
 
 const toDate = (value: string) => new Date(`${value}T00:00:00Z`);
 const toText = (d: Date) => d.toISOString().slice(0, 10);
+const digits = (value: string) => value.replaceAll("-", "");
 
 // months개월 전 날짜. 그 달에 같은 날이 없으면 말일로 맞춘다.
 export function monthsBefore(date: string, months: number) {
@@ -55,9 +56,9 @@ export function buildNewcomers(base: string, members: Member[], classes: ClassIn
   const rows: NewcomerRow[] = [];
   for (const m of members) {
     const reg = m.registrDate;
-    if (m.mngrSe !== "S" || m.useYn !== "Y" || !reg || reg < start || reg > base) continue;
+    if (m.mngrSe !== "S" || m.useYn !== "Y" || !reg || digits(reg) < digits(start) || digits(reg) > digits(base)) continue;
     const cells = dates.map<CellState>((date) => {
-      if (date < reg) return "before";
+      if (digits(date) < digits(reg)) return "before";
       const yn = attend.get(`${date}|${m.id}`);
       return yn === "Y" ? "present" : yn === "N" ? "absent" : "none";
     });

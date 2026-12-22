@@ -51,6 +51,12 @@ describe("buildNewcomers", () => {
     expect(rows[0]).toMatchObject({ attended: 1, total: 2, className: "1반" });
   });
 
+  it("등록일에 -가 없어도 같은 결과로 비교한다", () => {
+    const { rows } = buildNewcomers(base, [member(1, "20261210"), member(2, "20260620"), member(3, "20270101")], classes, records);
+    expect(rows.map((r) => r.memberId)).toEqual([1]);
+    expect(rows[0].cells.slice(0, 3)).toEqual(["present", "absent", "before"]);
+  });
+
   it("기록이 전혀 없어도 행이 나오고 등록 후 칸은 모두 none이다", () => {
     const { rows } = buildNewcomers(base, [member(9, "2026-12-01")], classes, []);
     expect(rows[0].cells.slice(0, 3)).toEqual(["none", "none", "none"]);
