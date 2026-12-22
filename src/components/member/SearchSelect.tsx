@@ -85,7 +85,7 @@ export default function SearchSelect({ id, value, options, onChange }: SearchSel
           id={`${id}-list`}
           role="listbox"
           ref={listRef}
-          className="absolute z-10 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-theme-lg dark:border-gray-700 dark:bg-gray-900"
+          className="absolute z-30 mt-1 max-h-48 w-full overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-theme-lg dark:border-gray-700 dark:bg-gray-900"
           onMouseDown={(e) => e.preventDefault()}
         >
           {items.map((item, index) => (
