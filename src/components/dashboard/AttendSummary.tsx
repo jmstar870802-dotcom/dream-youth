@@ -1,15 +1,16 @@
-// 첫 화면의 주일 예배 현황 대시보드. 아직 DB와 연결하지 않은 예시 값이다.
+// 첫 화면의 주일 예배 현황 대시보드. 기준 일요일의 실제 출석 통계를 보여 준다.
 import { LucideIcon, UserCheck, UserPlus, Users, UserX } from "lucide-react";
+import type { DashboardData } from "@/lib/dashboard";
 import { AttendRateChart, WeeklyAttendChart } from "./AttendCharts";
 
-const stats: { label: string; count: number; icon: LucideIcon; color: string }[] = [
-  { label: "등록 학생", count: 236, icon: Users, color: "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400" },
-  { label: "이번 주 출석", count: 187, icon: UserCheck, color: "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500" },
-  { label: "결석", count: 49, icon: UserX, color: "bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500" },
-  { label: "새친구", count: 8, icon: UserPlus, color: "bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-orange-400" },
-];
+export default function AttendSummary({ data }: { data: DashboardData }) {
+  const stats: { label: string; count: number; icon: LucideIcon; color: string }[] = [
+    { label: "등록 학생", count: data.registered, icon: Users, color: "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400" },
+    { label: "이번 주 출석", count: data.present, icon: UserCheck, color: "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500" },
+    { label: "결석", count: data.absent, icon: UserX, color: "bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500" },
+    { label: "새친구", count: data.newcomers, icon: UserPlus, color: "bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-orange-400" },
+  ];
 
-export default function AttendSummary() {
   return (
     <div className="grid grid-cols-12 gap-4 md:gap-6">
       <div className="col-span-12 grid grid-cols-2 gap-4 md:gap-6 xl:grid-cols-4">
@@ -26,10 +27,10 @@ export default function AttendSummary() {
         ))}
       </div>
       <div className="col-span-12 xl:col-span-8">
-        <WeeklyAttendChart />
+        <WeeklyAttendChart weeks={data.weeks} />
       </div>
       <div className="col-span-12 xl:col-span-4">
-        <AttendRateChart />
+        <AttendRateChart rate={data.rate} registered={data.registered} present={data.present} />
       </div>
     </div>
   );

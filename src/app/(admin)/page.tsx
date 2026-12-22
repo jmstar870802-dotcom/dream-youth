@@ -1,9 +1,15 @@
-// 첫 화면. 로그인한 사용자에게 주일 예배 현황을 보여 준다.
+// 첫 화면. 로그인한 사용자에게 가장 최근 주일의 예배 현황을 DB에서 조회해 보여 준다.
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import AttendSummary from "@/components/dashboard/AttendSummary";
+import { loadError } from "@/lib/api";
 import { authOptions } from "@/lib/auth";
+import { buildDashboard, DashboardData, lastSunday } from "@/lib/dashboard";
+import { monthsBefore } from "@/lib/newcomer";
+import { listAttendsBetween } from "@/server/attend";
+import { listClasses } from "@/server/class";
+import { listMembers } from "@/server/member";
 
 export const metadata: Metadata = { title: "DREAM YOUTH" };
 
@@ -11,5 +17,29 @@ export default async function HomePage() {
   // 서버에서 세션 확인 후 즉시 이동
   if (!(await getServerSession(authOptions))) redirect("/signin");
 
-  return <AttendSummary />;
+  const base = lastSunday();
+  let data: DashboardData = buildDashboard(base, [], [], []);
+  let error = "";
+
+  try {
+    const [members, classes, records] = await Promise.all([
+      listMembers(),
+      listClasses(),
+      listAttendsBetween(monthsBefore(base, 6), base),
+    ]);
+    data = buildDashboard(base, members, classes, records);
+  } catch (err) {
+    error = loadError("통계를 불러오지 못했습니다.", err);
+  }
+
+  return (
+    <div>
+      {error && (
+        <p className="mb-4 rounded-lg border border-error-500 px-4 py-3 text-sm text-error-500">
+          {error}
+        </p>
+      )}
+      <AttendSummary data={data} />
+    </div>
+  );
 }
