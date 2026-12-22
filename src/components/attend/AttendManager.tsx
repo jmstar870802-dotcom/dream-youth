@@ -140,9 +140,14 @@ export default function AttendManager({ date, classes, selected, students, saved
         <section className={`${boxClass} max-md:p-2.5`}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
-                {selected ? `${classes.find((c) => c.classId === selected)?.className} 학생` : "학생 리스트"}
-              </h3>
+              <div className="flex items-center gap-3">
+                <h3 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+                  {selected ? `${classes.find((c) => c.classId === selected)?.className} 학생` : "학생 리스트"}
+                </h3>
+                <div className="w-[100px]">
+                  <Input id="studentSearch" placeholder="학생명" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
+                </div>
+              </div>
               {selected && students.length > 0 && (
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   {rows.length}명 중 출석 {attendCount}명 · {isDirty ? "저장 전 변경 있음" : savedAt ? "저장됨" : "저장된 출석 없음"}
@@ -150,9 +155,6 @@ export default function AttendManager({ date, classes, selected, students, saved
               )}
             </div>
             <Button size="sm" buttonType="button" onClick={save} disabled={!selected || rows.length === 0 || isPending}>{isPending ? "저장 중" : "저장"}</Button>
-          </div>
-          <div className="mb-3">
-            <Input id="studentSearch" placeholder="학생명 검색" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
           </div>
           {notice && (
             <p role="status" className={`mb-3 rounded-lg border px-4 py-3 text-sm font-medium ${noticeClass[notice.type]}`}>
