@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import AttendManager from "@/components/attend/AttendManager";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { loadError } from "@/lib/api";
-import { AttendStudent, isRegistered, teacherClassId, upcomingSunday } from "@/lib/attend";
+import { AttendStudent, isRegistered, studentLabel, teacherClassId, upcomingSunday } from "@/lib/attend";
 import { authOptions } from "@/lib/auth";
 import { classTeachers } from "@/lib/member";
 import { listAttends } from "@/server/attend";
@@ -72,7 +72,7 @@ export default async function AttendPage({
         .sort((a, b) => a.userName.localeCompare(b.userName, "ko"))
         .map((m) => ({
           memberId: m.id,
-          name: m.userName,
+          name: studentLabel(m),
           attendYn: saved.get(m.id)?.attendYn === "Y" ? "Y" : "N",
           bigo: saved.get(m.id)?.bigo ?? "",
         }));

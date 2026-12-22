@@ -23,6 +23,12 @@ export function upcomingSunday(now: Date = new Date()) {
 export const isRegistered = (registrDate: string | null, date: string) =>
   !registrDate || registrDate.replaceAll("-", "") <= date.replaceAll("-", "");
 
+// 학생명 표기. "홍길동(학교명/학년)" 형태이며 학교·학년이 없으면 있는 값만 붙인다.
+export const studentLabel = (m: { userName: string; school: string | null; grade: string | null }) => {
+  const info = [m.school, m.grade].filter(Boolean).join("/");
+  return info ? `${m.userName}(${info})` : m.userName;
+};
+
 export interface StatusRow {
   memberId: number;
   name: string;
@@ -77,7 +83,7 @@ export function splitAttendance(
     const classId = detail?.classId ?? m.class;
     (detail?.attendYn === "Y" ? present : absent).push({
       memberId: m.id,
-      name: m.userName,
+      name: studentLabel(m),
       className: classes.find((c) => c.classId === classId)?.className ?? "",
       teachers: classTeachers(teachers, classId).names,
       bigo: detail?.bigo ?? "",
