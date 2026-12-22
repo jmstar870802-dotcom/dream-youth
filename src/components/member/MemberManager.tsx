@@ -83,7 +83,7 @@ export default function MemberManager({ role, title, members, options, points }:
       )}
       <div className="max-h-[65svh] overflow-auto rounded-xl border border-gray-200 dark:border-gray-800">
         <Table>
-          <TableHeader className="sticky top-0">
+          <TableHeader className="sticky top-0 z-20">
             <TableRow>
               {columns.map((f) => (
                 <Fragment key={f.key}>
