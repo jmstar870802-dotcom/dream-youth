@@ -23,9 +23,20 @@ export function upcomingSunday(now: Date = new Date()) {
 export const isRegistered = (registrDate: string | null, date: string) =>
   !registrDate || registrDate.replaceAll("-", "") <= date.replaceAll("-", "");
 
+// 학교·학년 코드값을 코드명으로 바꾸는 표. 표에 없으면 코드값을 그대로 쓴다.
+export interface CodeNames {
+  schools: Record<string, string>;
+  grades: Record<string, string>;
+}
+
 // 학생명 표기. "홍길동(학교명/학년)" 형태이며 학교·학년이 없으면 있는 값만 붙인다.
-export const studentLabel = (m: { userName: string; school: string | null; grade: string | null }) => {
-  const info = [m.school, m.grade].filter(Boolean).join("/");
+export const studentLabel = (
+  m: { userName: string; school: string | null; grade: string | null },
+  names: CodeNames = { schools: {}, grades: {} },
+) => {
+  const info = [m.school && (names.schools[m.school] ?? m.school), m.grade && (names.grades[m.grade] ?? m.grade)]
+    .filter(Boolean)
+    .join("/");
   return info ? `${m.userName}(${info})` : m.userName;
 };
 
@@ -66,6 +77,7 @@ export function splitAttendance(
   members: Omit<UserData, "password">[],
   classes: ClassInfo[],
   records: AttendMaster[],
+  names?: CodeNames,
 ) {
   const teachers = members
     .filter((m) => m.mngrSe === "T" && m.useYn === "Y")
@@ -83,7 +95,7 @@ export function splitAttendance(
     const classId = detail?.classId ?? m.class;
     (detail?.attendYn === "Y" ? present : absent).push({
       memberId: m.id,
-      name: studentLabel(m),
+      name: studentLabel(m, names),
       className: classes.find((c) => c.classId === classId)?.className ?? "",
       teachers: classTeachers(teachers, classId).names,
       bigo: detail?.bigo ?? "",

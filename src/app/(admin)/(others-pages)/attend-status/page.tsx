@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import AttendStatus from "@/components/attend/AttendStatus";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { loadError } from "@/lib/api";
-import { splitAttendance, StatusRow, upcomingSunday } from "@/lib/attend";
+import { CodeNames, splitAttendance, StatusRow, upcomingSunday } from "@/lib/attend";
 import { authOptions } from "@/lib/auth";
 import { listAttends } from "@/server/attend";
 import { listClasses } from "@/server/class";
+import { getCodeNames } from "@/server/code";
 import { listMembers } from "@/server/member";
 
 export const metadata: Metadata = { title: "출결현황" };
@@ -27,12 +28,15 @@ export default async function AttendStatusPage({
   let error = "";
 
   try {
-    const [members, classes, records] = await Promise.all([
+    const [members, classes, records, schools, grades] = await Promise.all([
       listMembers(),
       listClasses(),
       listAttends(date),
+      getCodeNames("A001"),
+      getCodeNames("A002"),
     ]);
-    status = splitAttendance(date, members, classes, records);
+    const names: CodeNames = { schools, grades };
+    status = splitAttendance(date, members, classes, records, names);
   } catch (err) {
     error = loadError("출결 정보를 불러오지 못했습니다.", err);
   }

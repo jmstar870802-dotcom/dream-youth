@@ -1,6 +1,6 @@
 // 선생님 담당 반 판단 테스트
 import { describe, expect, it } from "vitest";
-import { saveNotice, teacherClassId } from "@/lib/attend";
+import { saveNotice, studentLabel, teacherClassId } from "@/lib/attend";
 
 const members = [
   { id: 1, class: "A" },
@@ -33,5 +33,18 @@ describe("saveNotice", () => {
   });
   it("실패하면 오류 문구를 보여 준다", () => {
     expect(saveNotice({ status: false, error: "처리에 실패했습니다" }, entries)).toEqual({ type: "error", text: "처리에 실패했습니다" });
+  });
+});
+
+describe("studentLabel", () => {
+  const names = { schools: { S1: "드림중" }, grades: { G1: "1학년" } };
+  const base = { userName: "홍길동", school: "S1", grade: "G1" };
+  it("코드를 코드명으로 바꿔 이름(학교/학년)으로 보여 준다", () => {
+    expect(studentLabel(base, names)).toBe("홍길동(드림중/1학년)");
+  });
+  it("표에 없는 코드는 코드값 그대로, 값이 없으면 생략한다", () => {
+    expect(studentLabel({ ...base, school: "S9" }, names)).toBe("홍길동(S9/1학년)");
+    expect(studentLabel({ ...base, grade: null }, names)).toBe("홍길동(드림중)");
+    expect(studentLabel({ ...base, school: null, grade: null }, names)).toBe("홍길동");
   });
 });

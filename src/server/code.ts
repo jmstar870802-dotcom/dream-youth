@@ -17,6 +17,13 @@ export async function getCode(cdField: string): Promise<CodeMaster & { codeDetai
   return { ...withIsoDates(code), codeDetail: code.codeDetail.map(withIsoDates) };
 }
 
+// 코드값 → 코드명 표. 코드가 등록되어 있지 않으면 빈 표를 돌려주어 화면에는 코드값이 그대로 보인다.
+export const getCodeNames = (cdField: string): Promise<Record<string, string>> =>
+  getCode(cdField).then(
+    (c) => Object.fromEntries(c.codeDetail.map((d) => [d.cdSysDef, d.nmSysDef])),
+    () => ({}),
+  );
+
 type CodeConns = { cdConn1?: string | null; cdConn2?: string | null; cdConn3?: string | null };
 
 export const createCode = (data: { cdField: string; nmField: string; insertId: string }) =>

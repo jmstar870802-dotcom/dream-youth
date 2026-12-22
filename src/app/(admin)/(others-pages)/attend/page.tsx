@@ -10,6 +10,7 @@ import { authOptions } from "@/lib/auth";
 import { classTeachers } from "@/lib/member";
 import { listAttends } from "@/server/attend";
 import { listClasses } from "@/server/class";
+import { getCodeNames } from "@/server/code";
 import { listMembers } from "@/server/member";
 import { Member } from "@/lib/member";
 
@@ -35,10 +36,12 @@ export default async function AttendPage({
   let error = "";
 
   try {
-    const [classList, members, records] = await Promise.all([
+    const [classList, members, records, schools, grades] = await Promise.all([
       listClasses(),
       listMembers(),
       listAttends(date),
+      getCodeNames("A001"),
+      getCodeNames("A002"),
     ]);
     const teachers = members
       .filter((m) => m.mngrSe === "T" && m.useYn === "Y")
@@ -72,7 +75,7 @@ export default async function AttendPage({
         .sort((a, b) => a.userName.localeCompare(b.userName, "ko"))
         .map((m) => ({
           memberId: m.id,
-          name: studentLabel(m),
+          name: studentLabel(m, { schools, grades }),
           attendYn: saved.get(m.id)?.attendYn === "Y" ? "Y" : "N",
           bigo: saved.get(m.id)?.bigo ?? "",
         }));
