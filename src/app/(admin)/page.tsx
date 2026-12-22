@@ -9,6 +9,7 @@ import { buildDashboard, DashboardData, lastSunday } from "@/lib/dashboard";
 import { monthsBefore } from "@/lib/newcomer";
 import { listAttendsBetween } from "@/server/attend";
 import { listClasses } from "@/server/class";
+import { getCodeOptions } from "@/server/code";
 import { listMembers } from "@/server/member";
 
 export const metadata: Metadata = { title: "DREAM YOUTH" };
@@ -22,12 +23,13 @@ export default async function HomePage() {
   let error = "";
 
   try {
-    const [members, classes, records] = await Promise.all([
+    const [members, classes, records, grades] = await Promise.all([
       listMembers(),
       listClasses(),
       listAttendsBetween(monthsBefore(base, 6), base),
+      getCodeOptions("A002"),
     ]);
-    data = buildDashboard(base, members, classes, records);
+    data = buildDashboard(base, members, classes, records, grades);
   } catch (err) {
     error = loadError("통계를 불러오지 못했습니다.", err);
   }

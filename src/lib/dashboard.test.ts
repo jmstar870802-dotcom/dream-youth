@@ -37,6 +37,13 @@ describe("buildDashboard", () => {
     expect(weeks.slice(-2)).toEqual([{ label: "12/13", count: 1 }, { label: "12/20", count: 2 }]);
   });
 
+  it("학년별로 출석/등록 인원을 세고, 코드에 없는 학년은 기타로 모은다", () => {
+    const list = [member(1, "2026-01-01", { grade: "G1" }), member(2, "2026-01-01", { grade: "G1" }), member(3, "2026-12-01", { grade: "G9" })];
+    const options = [{ value: "G1", label: "중1" }, { value: "G2", label: "중2" }];
+    const { grades } = buildDashboard(base, list, classes, records, options);
+    expect(grades).toEqual([{ label: "중1", present: 1, total: 2 }, { label: "기타", present: 1, total: 1 }]);
+  });
+
   it("학생이 없으면 출석률은 0이다", () => {
     expect(buildDashboard(base, [], classes, []).rate).toBe(0);
   });

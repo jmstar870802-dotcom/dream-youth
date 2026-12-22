@@ -2,6 +2,7 @@
 import { LucideIcon, UserCheck, UserPlus, Users, UserX } from "lucide-react";
 import type { DashboardData } from "@/lib/dashboard";
 import { AttendRateChart, WeeklyAttendChart } from "./AttendCharts";
+import GradeAttend from "./GradeAttend";
 
 export default function AttendSummary({ data }: { data: DashboardData }) {
   const stats: { label: string; count: number; icon: LucideIcon; color: string }[] = [
@@ -31,6 +32,9 @@ export default function AttendSummary({ data }: { data: DashboardData }) {
       </div>
       <div className="col-span-12 xl:col-span-4">
         <AttendRateChart rate={data.rate} registered={data.registered} present={data.present} />
+      </div>
+      <div className="col-span-12">
+        <GradeAttend grades={data.grades} />
       </div>
     </div>
   );

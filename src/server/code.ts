@@ -17,6 +17,13 @@ export async function getCode(cdField: string): Promise<CodeMaster & { codeDetai
   return { ...withIsoDates(code), codeDetail: code.codeDetail.map(withIsoDates) };
 }
 
+// 코드 목록(코드값 순). 코드가 등록되어 있지 않으면 빈 목록을 돌려준다.
+export const getCodeOptions = (cdField: string): Promise<{ value: string; label: string }[]> =>
+  getCode(cdField).then(
+    (c) => c.codeDetail.map((d) => ({ value: d.cdSysDef, label: d.nmSysDef })),
+    () => [],
+  );
+
 // 코드값 → 코드명 표. 코드가 등록되어 있지 않으면 빈 표를 돌려주어 화면에는 코드값이 그대로 보인다.
 export const getCodeNames = (cdField: string): Promise<Record<string, string>> =>
   getCode(cdField).then(
