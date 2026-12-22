@@ -7,7 +7,7 @@ import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import SearchSelect from "@/components/member/SearchSelect";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
-import { filterStudents, Option } from "@/lib/member";
+import { filterStudents, formatDateText, Option } from "@/lib/member";
 import { CellState, NewcomerRow } from "@/lib/newcomer";
 
 interface NewcomerBoardProps {
@@ -85,7 +85,7 @@ export default function NewcomerBoard({ date, dates, rows, options }: NewcomerBo
                     {r.warn && <span className="ml-1 rounded bg-error-50 px-1 text-xs text-error-600 dark:bg-error-500/15">연속 결석</span>}
                   </TableCell>
                   <TableCell className={cellClass}>{r.className}</TableCell>
-                  <TableCell className={cellClass}>{r.registrDate}</TableCell>
+                  <TableCell className={cellClass}>{/^\d{8}$/.test(r.registrDate) ? formatDateText(r.registrDate) : r.registrDate}</TableCell>
                   <TableCell className={cellClass}>{r.attended}/{r.total}</TableCell>
                   {r.cells.map((state, i) => (
                     <TableCell key={dates[i]} className={cellClass}>
