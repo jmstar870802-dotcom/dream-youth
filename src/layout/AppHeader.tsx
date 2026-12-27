@@ -4,11 +4,9 @@ import UserDropdown from "@/components/header/UserDropdown";
 import { useSidebar } from "@/context/SidebarContext";
 import Image from "next/image";
 import Link from "next/link";
-import React, { useState ,useEffect,useRef} from "react";
+import React, { useEffect, useRef } from "react";
 
 const AppHeader: React.FC = () => {
-  const [isApplicationMenuOpen, setApplicationMenuOpen] = useState(false);
-
   const { isMobileOpen, toggleSidebar, toggleMobileSidebar } = useSidebar();
 
   const handleToggle = () => {
@@ -19,9 +17,6 @@ const AppHeader: React.FC = () => {
     }
   };
 
-  const toggleApplicationMenu = () => {
-    setApplicationMenuOpen(!isApplicationMenuOpen);
-  };
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -153,12 +148,14 @@ const AppHeader: React.FC = () => {
               </div>
             </form>
           </div> */}
+
+          {/* 모바일: 햄버거 버튼 옆 오른쪽 끝에 다크모드 버튼과 사용자 정보를 항상 보여준다. */}
+          <div className="flex items-center gap-3 lg:hidden">
+            <ThemeToggleButton />
+            <UserDropdown />
+          </div>
         </div>
-        <div
-          className={`${
-            isApplicationMenuOpen ? "flex" : "hidden"
-          } items-center justify-between w-full gap-4 px-5 py-4 lg:flex shadow-theme-md lg:justify-end lg:px-0 lg:shadow-none`}
-        >
+        <div className="hidden items-center justify-end w-full gap-4 lg:flex lg:px-0">
           <div className="flex items-center gap-2 2xsm:gap-3">
             {/* <!-- Dark Mode Toggler --> */}
             <ThemeToggleButton />
