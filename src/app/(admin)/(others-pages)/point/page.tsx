@@ -14,7 +14,7 @@ import { getCode } from "@/server/code";
 import { listMembers } from "@/server/member";
 import { listPoints } from "@/server/point";
 
-export const metadata: Metadata = { title: "포인트관리" };
+export const metadata: Metadata = { title: "달란트관리" };
 
 const isDate = (value?: string) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? "");
 
@@ -82,7 +82,7 @@ export default async function PointPage({
 
   return (
     <div className="max-md:-mx-2.5">
-      <PageBreadcrumb pageTitle="포인트관리" />
+      <PageBreadcrumb pageTitle="달란트관리" />
       {error && (
         <p className="mb-4 rounded-lg border border-error-500 px-4 py-3 text-sm text-error-500">
           {error}

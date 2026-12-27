@@ -9,7 +9,7 @@ describe("mainMenu", () => {
       ["출석체크", "/attend"],
       ["학생관리", "/student"],
       ["새친구관리", "/newcomer"],
-      ["포인트관리", "/point"],
+      ["달란트관리", "/point"],
       ["쿠폰관리", "/coupon"],
       ["출석통계", "/attend-status"],
       ["행사일정", "/event"],
