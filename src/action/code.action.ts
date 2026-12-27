@@ -1,6 +1,6 @@
 // 코드관리(마스터/디테일) 저장·삭제 server action
 "use server";
-import { ActionResult, fail, runAction, validate } from "@/lib/api";
+import { ActionResult, fail, runAdminAction, validate } from "@/lib/api";
 import {
   createCode,
   createCodeDetail,
@@ -12,7 +12,7 @@ import {
 
 export type CodeActionResult = ActionResult;
 
-const run = runAction.bind(null, "/code");
+const run = runAdminAction.bind(null, "/code");
 
 export async function saveCodeMasterAction(input: {
   isNew: boolean;

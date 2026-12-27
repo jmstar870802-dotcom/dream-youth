@@ -1,6 +1,6 @@
 // 반코드관리 저장·삭제 server action
 "use server";
-import { fail, runAction, validate } from "@/lib/api";
+import { fail, runAdminAction, validate } from "@/lib/api";
 import { createClass, deleteClass, updateClass } from "@/server/class";
 
 export async function saveClassAction(input: {
@@ -14,7 +14,7 @@ export async function saveClassAction(input: {
   const error = validate(classId, className);
   if (error) return fail(error);
 
-  return runAction("/class", (userId) =>
+  return runAdminAction("/class", (userId) =>
     input.isNew
       ? createClass({ classId, className, insertId: userId })
       : updateClass(classId, { className, updateId: userId }),
@@ -22,5 +22,5 @@ export async function saveClassAction(input: {
 }
 
 export async function deleteClassAction(classId: string) {
-  return runAction("/class", () => deleteClass(classId));
+  return runAdminAction("/class", () => deleteClass(classId));
 }

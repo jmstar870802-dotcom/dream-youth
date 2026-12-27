@@ -25,7 +25,7 @@ vi.mock("@/server/code", () => server);
 
 beforeEach(() => {
   vi.resetAllMocks();
-  user.current = { userId: "u1" };
+  user.current = { userId: "u1", mngrSe: "ADMIN" };
 });
 
 describe("action", () => {
@@ -37,6 +37,14 @@ describe("action", () => {
     const result = await saveAttendAction("1", "2026-12-20", [entry as never]);
     expect(result).toEqual({ status: false, error: "저장할 값이 올바르지 않습니다." });
     expect(server.saveAttend).not.toHaveBeenCalled();
+  });
+
+  it("관리자가 아니면 반·코드 저장을 막는다", async () => {
+    user.current = { userId: "u1", mngrSe: "T" };
+    expect(await saveClassAction({ isNew: false, classId: "1", className: "b" })).toEqual({ status: false, error: "관리자만 사용할 수 있습니다." });
+    expect((await saveCodeDetailAction({ isNew: true, cdField: "A", cdSysDef: "1", nmSysDef: "n" })).status).toBe(false);
+    expect(server.updateClass).not.toHaveBeenCalled();
+    expect(server.createCodeDetail).not.toHaveBeenCalled();
   });
 
   it("출석은 비고 공백을 지워 저장한다", async () => {

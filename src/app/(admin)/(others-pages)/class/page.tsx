@@ -1,8 +1,12 @@
 // 반코드관리 페이지. 반정보 목록을 서버에서 조회한다.
 import { Metadata } from "next";
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import ClassManager from "@/components/class/ClassManager";
 import { loadError } from "@/lib/api";
+import { authOptions } from "@/lib/auth";
+import { isAdmin } from "@/lib/member";
 import { listClasses } from "@/server/class";
 import { ClassInfo } from "@/types/types";
 
@@ -10,6 +14,11 @@ export const metadata: Metadata = { title: "반코드관리" };
 export const dynamic = "force-dynamic";
 
 export default async function ClassPage() {
+  // 기본정보는 관리자만 볼 수 있다.
+  const session = await getServerSession(authOptions);
+  if (!session) redirect("/signin");
+  if (!isAdmin(session.user.mngrSe)) redirect("/");
+
   let classes: ClassInfo[] = [];
   let error = "";
 

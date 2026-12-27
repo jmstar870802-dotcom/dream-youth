@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { isAdmin } from "@/lib/member";
 
 export interface ActionResult {
   status: boolean;
@@ -21,6 +22,16 @@ export function validate(code: string, name: string) {
 export function loadError(message: string, err: unknown) {
   console.error(err);
   return message;
+}
+
+// 관리자(mngrSe = ADMIN)만 실행할 수 있는 action. 화면 숨김만으로는 우회할 수 있어 서버에서도 막는다.
+export async function runAdminAction(
+  pagePath: string,
+  task: (userId: string) => Promise<unknown>,
+): Promise<ActionResult> {
+  const session = await getServerSession(authOptions);
+  if (session?.user && !isAdmin(session.user.mngrSe)) return fail("관리자만 사용할 수 있습니다.");
+  return runAction(pagePath, task);
 }
 
 export async function runAction(

@@ -18,6 +18,8 @@ import {
   UserCircleIcon,
   ReportIcon,
 } from "../icons/index";
+import { useSession } from "next-auth/react";
+import { isAdmin } from "@/lib/member";
 import { mainMenu } from "./menu";
 
 type NavItem = {
@@ -25,6 +27,7 @@ type NavItem = {
   icon: React.ReactNode;
   path?: string;
   hidden?: boolean;
+  adminOnly?: boolean; // 관리자에게만 보인다.
   subItems?: { name: string; path: string; pro?: boolean; new?: boolean }[];
 };
 
@@ -37,6 +40,7 @@ const navItems: NavItem[] = [
   {
     icon: <ListIcon />,
     name: "기본정보",
+    adminOnly: true,
     subItems: [
       { name: "코드관리", path: "/code", pro: false },
       { name: "반코드관리", path: "/class", pro: false },
@@ -127,6 +131,8 @@ const othersItems: NavItem[] = [
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const admin = isAdmin(session?.user?.mngrSe);
 
   const renderMenuItems = (
     navItems: NavItem[],
@@ -134,7 +140,7 @@ const AppSidebar: React.FC = () => {
   ) => (
     <ul className="flex flex-col gap-4">
       {navItems.map((nav, index) => (
-        <li key={nav.name} className={nav.hidden ? "hidden" : ""}>
+        <li key={nav.name} className={nav.hidden || (nav.adminOnly && !admin) ? "hidden" : ""}>
           {nav.subItems ? (
             <button
               onClick={() => handleSubmenuToggle(index, menuType)}

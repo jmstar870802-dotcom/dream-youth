@@ -2,6 +2,8 @@
 import { UserData } from "@/types/types";
 
 export type MemberRole = "T" | "S";
+// 코드관리·반코드관리처럼 관리자만 쓰는 기능의 회원 구분 값
+export const isAdmin = (mngrSe?: string | null) => mngrSe === "ADMIN";
 export type Member = Omit<UserData, "password">;
 export type MemberFieldKey =
   | "userName" | "gender" | "birthday" | "school" | "grade" | "class" | "teacher"
