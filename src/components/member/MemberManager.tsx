@@ -77,12 +77,12 @@ export default function MemberManager({ role, title, members, options, points }:
       {role === "S" && (
         <div className="mb-3 grid gap-3 sm:grid-cols-3">
           <div>
-            <Label htmlFor="searchSchool">학교명</Label>
-            <SearchSelect id="searchSchool" value={search.school} options={options.school ?? []} onChange={(school) => change({ school })} />
-          </div>
-          <div>
             <Label htmlFor="searchClass">반</Label>
             <SearchSelect id="searchClass" value={search.classId} options={options.class ?? []} onChange={(classId) => change({ classId })} />
+          </div>
+          <div>
+            <Label htmlFor="searchSchool">학교명</Label>
+            <SearchSelect id="searchSchool" value={search.school} options={options.school ?? []} onChange={(school) => change({ school })} />
           </div>
           <div>
             <Label htmlFor="searchName">학생명</Label>
