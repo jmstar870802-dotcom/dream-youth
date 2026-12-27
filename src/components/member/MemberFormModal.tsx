@@ -48,7 +48,7 @@ export default function MemberFormModal({ title, fields, options, member, onSave
     });
   };
 
-  const renderField = ({ key, type }: MemberField) => {
+  const renderField = ({ key, type, required }: MemberField) => {
     const value = values[key];
     const change = (next: string) => setValues((prev) => ({ ...prev, [key]: next }));
 
@@ -81,7 +81,7 @@ export default function MemberFormModal({ title, fields, options, member, onSave
     }
 
     if (type === "dateText") {
-      return <Input id={key} placeholder="YYYY-MM-DD" value={value} onChange={(e) => change(formatDateText(e.target.value))} />;
+      return <Input id={key} placeholder="YYYY-MM-DD" required={required} value={value} onChange={(e) => change(formatDateText(e.target.value))} />;
     }
 
     // 날짜 형식이 아닌 기존 값은 지워지지 않도록 글자 입력으로 보여준다.
@@ -100,7 +100,10 @@ export default function MemberFormModal({ title, fields, options, member, onSave
         <div className="grid max-h-[65svh] gap-4 overflow-y-auto p-1 pt-6 sm:grid-cols-6">
           {fields.map((field) => (
             <div key={field.key} className={widthClass[field.width ?? "half"]}>
-              <Label htmlFor={field.key}>{field.label}</Label>
+              <Label htmlFor={field.key}>
+                {field.label}
+                {field.required && <span className="text-error-500"> *</span>}
+              </Label>
               {renderField(field)}
             </div>
           ))}

@@ -20,6 +20,7 @@ export interface MemberField {
   label: string;
   type: "text" | "date" | "dateText" | "select" | "search" | "phone" | "classTeachers";
   width?: "third" | "full"; // 팝업에서 차지하는 너비. 없으면 절반.
+  required?: boolean; // 비우면 저장할 수 없다. dateText에만 적용한다.
 }
 
 export const ROLE_PATH: Record<MemberRole, string> = { T: "/teacher", S: "/student" };
@@ -83,7 +84,7 @@ export const MEMBER_FIELDS: Record<MemberRole, MemberField[]> = {
     { key: "parentsPhone", label: "부모연락처", type: "phone" },
     { key: "address", label: "주소", type: "text", width: "full" },
     { key: "leader", label: "인도자", type: "text" },
-    { key: "registrDate", label: "등록일", type: "dateText" },
+    { key: "registrDate", label: "등록일", type: "dateText", required: true },
   ],
 };
 
