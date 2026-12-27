@@ -4,7 +4,7 @@ import { listAttends, listAttendsBetween, saveAttend } from "@/server/attend";
 
 const db = vi.hoisted(() => ({
   attendMaster: { findMany: vi.fn(), findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
-  attendDetail: { upsert: vi.fn() },
+  attendDetail: { findMany: vi.fn(), updateMany: vi.fn(), createMany: vi.fn() },
   codeDetail: { findUnique: vi.fn() },
   pointMgt: { findMany: vi.fn(), createMany: vi.fn(), deleteMany: vi.fn() },
   $transaction: vi.fn(),
@@ -17,6 +17,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   db.$transaction.mockImplementation((task: (tx: unknown) => unknown) => task(db));
   db.pointMgt.findMany.mockResolvedValue([]);
+  db.attendDetail.findMany.mockResolvedValue([]);
 });
 
 describe("attend", () => {
@@ -46,23 +47,37 @@ describe("attend", () => {
     const { data } = db.attendMaster.create.mock.calls[0][0];
     expect(data).toMatchObject({ classId: "1", attendDate: "2026-12-20", insertId: "u1" });
     expect(data.insertDate).toBe(new Date(data.insertDate).toISOString());
-    expect(data.attendDetail.create).toEqual([
+    expect(data.attendDetail.createMany.data).toEqual([
       { memberId: 1, attendYn: "Y", bigo: "", classId: "1", insertId: "u1", insertDate: data.insertDate },
     ]);
   });
 
-  it("있으면 memberId 기준 upsert하고 입력 이력은 유지한다", async () => {
+  it("있으면 저장된 학생은 고치고 없는 학생은 추가하며 입력 이력은 유지한다", async () => {
     db.attendMaster.findFirst.mockResolvedValue({ id: 7 });
-    await saveAttend("1", "2026-12-20", entries, "u1");
+    db.attendDetail.findMany.mockResolvedValue([{ memberId: 1 }]);
+    await saveAttend("1", "2026-12-20", [...entries, { memberId: 2, attendYn: "N", bigo: "" }], "u1");
     expect(db.attendMaster.findFirst).toHaveBeenCalledWith({ where: { classId: "1", attendDate: "2026-12-20" } });
     expect(db.attendMaster.create).not.toHaveBeenCalled();
     expect(Object.keys(db.attendMaster.update.mock.calls[0][0].data).sort()).toEqual(["updateDate", "updateId"]);
-    const { where, create, update } = db.attendDetail.upsert.mock.calls[0][0];
-    expect(where).toEqual({ id_memberId: { id: 7, memberId: 1 } });
-    expect(create).toMatchObject({ id: 7, memberId: 1, classId: "1", insertId: "u1" });
-    expect(update).toMatchObject({ attendYn: "Y", bigo: "", classId: "1", updateId: "u1" });
-    expect(update).not.toHaveProperty("insertId");
-    expect(update).not.toHaveProperty("insertDate");
+    const { where, data } = db.attendDetail.updateMany.mock.calls[0][0];
+    expect(where).toEqual({ id: 7, memberId: { in: [1] } });
+    expect(data).toMatchObject({ attendYn: "Y", bigo: "", classId: "1", updateId: "u1" });
+    expect(data).not.toHaveProperty("insertId");
+    expect(data).not.toHaveProperty("insertDate");
+    expect(db.attendDetail.createMany.mock.calls[0][0].data).toMatchObject([{ id: 7, memberId: 2, attendYn: "N", classId: "1", insertId: "u1" }]);
+  });
+
+  // 학생마다 쿼리를 보내면 인원이 많은 반은 트랜잭션 제한 시간을 넘긴다.
+  it("인원이 많아도 출석값·비고가 같은 학생은 한 번에 고친다", async () => {
+    const big = Array.from({ length: 150 }, (_, i) => ({ memberId: i + 1, attendYn: i % 2 ? ("Y" as const) : ("N" as const), bigo: i === 0 ? "병결" : "" }));
+    db.attendMaster.findFirst.mockResolvedValue({ id: 7 });
+    db.attendDetail.findMany.mockResolvedValue(big.map(({ memberId }) => ({ memberId })));
+    await saveAttend("1", "2026-12-20", big, "u1");
+    const calls = db.attendDetail.updateMany.mock.calls.map(([arg]) => arg);
+    expect(calls).toHaveLength(3);
+    expect(calls.flatMap((c) => c.where.memberId.in)).toHaveLength(150);
+    expect(calls.find((c) => c.data.bigo === "병결").where.memberId.in).toEqual([1]);
+    expect(db.attendDetail.createMany).not.toHaveBeenCalled();
   });
 });
 

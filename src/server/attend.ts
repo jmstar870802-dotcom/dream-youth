@@ -64,7 +64,7 @@ export async function saveAttend(
         data: {
           attendDate,
           ...inserted,
-          attendDetail: { create: entries.map((entry) => ({ ...entry, ...inserted })) },
+          attendDetail: { createMany: { data: entries.map((entry) => ({ ...entry, ...inserted })) } },
         },
       });
       return { pointMissing };
@@ -74,13 +74,24 @@ export async function saveAttend(
     const updated = { updateId: userId, updateDate: now };
     await tx.attendMaster.update({ where: { id }, data: updated });
 
-    for (const { memberId, attendYn, bigo } of entries) {
-      await tx.attendDetail.upsert({
-        where: { id_memberId: { id, memberId } },
-        create: { id, memberId, attendYn, bigo, ...inserted },
-        update: { attendYn, bigo, classId, ...updated },
+    // 학생마다 쿼리를 보내면 인원이 많은 반은 트랜잭션 제한 시간(5초)을 넘긴다. 묶어서 처리한다.
+    const saved = await tx.attendDetail.findMany({ where: { id }, select: { memberId: true } });
+    const exists = new Set(saved.map((d) => d.memberId));
+    const groups = new Map<string, { attendYn: string; bigo: string; memberIds: number[] }>();
+    for (const { memberId, attendYn, bigo } of entries.filter((e) => exists.has(e.memberId))) {
+      const key = JSON.stringify([attendYn, bigo]);
+      const group = groups.get(key) ?? { attendYn, bigo, memberIds: [] };
+      group.memberIds.push(memberId);
+      groups.set(key, group);
+    }
+    for (const { attendYn, bigo, memberIds } of groups.values()) {
+      await tx.attendDetail.updateMany({
+        where: { id, memberId: { in: memberIds } },
+        data: { attendYn, bigo, classId, ...updated },
       });
     }
+    const added = entries.filter((e) => !exists.has(e.memberId));
+    if (added.length > 0) await tx.attendDetail.createMany({ data: added.map((e) => ({ id, ...e, ...inserted })) });
     return { pointMissing };
   });
 }
