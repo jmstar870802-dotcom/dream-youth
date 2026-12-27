@@ -5,6 +5,8 @@ import { buildNewcomers, sundaysBetween } from "@/lib/newcomer";
 import type { AttendMaster, ClassInfo } from "@/types/types";
 
 const WEEKS = 8;
+const LEVELS = [["M", "중학교"], ["H", "고등학교"]] as const; // 학교 코드의 코드연결1
+const PRE_MIDDLE_SCHOOL = "998"; // 학교 코드의 예비중학
 
 export interface DashboardData {
   date: string; // 통계 기준 일요일
@@ -25,7 +27,7 @@ export function lastSunday(now: Date = new Date()) {
 }
 
 // records는 새친구 판단에 필요한 6개월치 출석부이며, 주간 출석도 여기서 함께 센다.
-export function buildDashboard(base: string, members: Member[], classes: ClassInfo[], records: AttendMaster[], gradeOptions: { value: string; label: string }[] = []): DashboardData {
+export function buildDashboard(base: string, members: Member[], classes: ClassInfo[], records: AttendMaster[], schools: { cdSysDef: string; cdConn1: string | null }[] = []): DashboardData {
   const { present, absent } = splitAttendance(base, members, classes, records.filter((r) => r.attendDate === base));
   const registered = present.length + absent.length;
   const first = new Date(`${base}T00:00:00Z`);
@@ -34,18 +36,23 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
   const count = (date: string) =>
     new Set(records.filter((r) => r.attendDate === date).flatMap((r) => r.attendDetail.filter((d) => d.attendYn === "Y").map((d) => d.memberId))).size;
 
-  // 학년별 출석. 학년 코드에 없는 학생은 "기타"로 모으고, 인원이 없는 학년은 뺀다.
-  const gradeOf = new Map(members.map((m) => [m.id, m.grade]));
-  const rows = new Map<string, { label: string; present: number; total: number }>(gradeOptions.map((g) => [g.value, { label: g.label, present: 0, total: 0 }]));
-  const etc = { label: "기타", present: 0, total: 0 };
+  // 학년별 출석. 학교의 중·고 구분과 학년(1~3)으로 나누고, 예비중이 아닌 나머지는 "해당없음"으로 모은다.
+  const memberOf = new Map(members.map((m) => [m.id, m]));
+  const levelOf = new Map(schools.map((s) => [s.cdSysDef, s.cdConn1]));
+  const row = (label: string) => ({ label, present: 0, total: 0 });
+  const rows = new Map<string, ReturnType<typeof row>>(LEVELS.flatMap(([level, name]) => [1, 2, 3].map((g) => [`${level}${g}`, row(`${name} ${g}학년`)] as const)));
+  const preMiddle = row("예비중");
+  const none = row("해당없음");
   for (const [list, isPresent] of [[present, 1], [absent, 0]] as const) {
-    for (const row of list) {
-      const target = rows.get(gradeOf.get(row.memberId) ?? "") ?? etc;
+    for (const { memberId } of list) {
+      const m = memberOf.get(memberId);
+      const school = m?.school ?? "";
+      const target = school === PRE_MIDDLE_SCHOOL ? preMiddle : (rows.get(`${levelOf.get(school)}${m?.grade}`) ?? none);
       target.total += 1;
       target.present += isPresent;
     }
   }
-  const grades = [...rows.values(), etc].filter((g) => g.total > 0);
+  const grades = [...rows.values(), preMiddle, none].filter((g) => g.total > 0);
 
   return {
     date: base,
