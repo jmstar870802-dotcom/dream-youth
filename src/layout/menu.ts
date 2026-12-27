@@ -16,7 +16,7 @@ export const mainMenu: { name: string; path: string; icon: LucideIcon }[] = [
   { name: "학생관리", path: "/student", icon: Users },
   { name: "새친구관리", path: "/newcomer", icon: UserPlus },
   { name: "달란트관리", path: "/point", icon: Coins },
-  { name: "쿠폰관리", path: "/coupon", icon: Ticket },
+  { name: "출석쿠폰", path: "/coupon", icon: Ticket },
   { name: "출석통계", path: "/attend-status", icon: ChartNoAxesCombined },
   { name: "행사일정", path: "/event", icon: CalendarDays },
   { name: "선생님관리", path: "/teacher", icon: UserCog },

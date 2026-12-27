@@ -10,7 +10,7 @@ describe("mainMenu", () => {
       ["학생관리", "/student"],
       ["새친구관리", "/newcomer"],
       ["달란트관리", "/point"],
-      ["쿠폰관리", "/coupon"],
+      ["출석쿠폰", "/coupon"],
       ["출석통계", "/attend-status"],
       ["행사일정", "/event"],
       ["선생님관리", "/teacher"],
