@@ -5,8 +5,7 @@ import { buildNewcomers, sundaysBetween } from "@/lib/newcomer";
 import type { AttendMaster, ClassInfo } from "@/types/types";
 
 const WEEKS = 8;
-const LEVELS = [["M", "중학교"], ["H", "고등학교"]] as const; // 학교 코드의 코드연결1
-const PRE_MIDDLE_SCHOOL = "998"; // 학교 코드의 예비중학
+const LEVELS = [["M", "중학교"], ["H", "고등학교"]] as const; // 학교 코드의 코드연결1. N은 예비중, Z와 그 밖의 값은 해당없음
 
 export interface DashboardData {
   date: string; // 통계 기준 일요일
@@ -46,8 +45,8 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
   for (const [list, isPresent] of [[present, 1], [absent, 0]] as const) {
     for (const { memberId } of list) {
       const m = memberOf.get(memberId);
-      const school = m?.school ?? "";
-      const target = school === PRE_MIDDLE_SCHOOL ? preMiddle : (rows.get(`${levelOf.get(school)}${m?.grade}`) ?? none);
+      const level = levelOf.get(m?.school ?? "");
+      const target = level === "N" ? preMiddle : (rows.get(`${level}${m?.grade}`) ?? none);
       target.total += 1;
       target.present += isPresent;
     }

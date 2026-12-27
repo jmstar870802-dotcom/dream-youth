@@ -37,10 +37,10 @@ describe("buildDashboard", () => {
     expect(weeks.slice(-2)).toEqual([{ label: "12/13", count: 1 }, { label: "12/20", count: 2 }]);
   });
 
-  it("학교 코드의 M/H로 중·고 학년을 나누고, 예비중(998)과 해당없음을 따로 센다", () => {
-    const schools = [{ cdSysDef: "001", cdConn1: "M" }, { cdSysDef: "017", cdConn1: "H" }, { cdSysDef: "998", cdConn1: null }, { cdSysDef: "999", cdConn1: null }];
+  it("학교 코드의 M/H로 중·고 학년을 나누고, 예비중(N)과 해당없음(Z)을 따로 센다", () => {
+    const schools = [{ cdSysDef: "001", cdConn1: "M" }, { cdSysDef: "017", cdConn1: "H" }, { cdSysDef: "900", cdConn1: "N" }, { cdSysDef: "999", cdConn1: "Z" }];
     const s = (id: number, school: string | null, grade: string | null) => member(id, "2026-01-01", { school, grade });
-    const list = [s(1, "001", "1"), s(2, "017", "1"), s(3, "998", "0"), s(4, "999", "2"), s(5, "001", "9"), s(6, null, null), s(7, "001", "1")];
+    const list = [s(1, "001", "1"), s(2, "017", "1"), s(3, "900", "0"), s(4, "999", "2"), s(5, "001", "9"), s(6, null, null), s(7, "001", "1")];
     const { grades } = buildDashboard(base, list, classes, records, schools);
     expect(grades).toEqual([
       { label: "중학교 1학년", present: 1, total: 2 },
