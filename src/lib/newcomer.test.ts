@@ -1,6 +1,6 @@
 // 새친구 출석표 계산 테스트
 import { describe, expect, it } from "vitest";
-import { buildNewcomers, monthsBefore, sundaysBetween } from "@/lib/newcomer";
+import { buildNewcomers, monthsBefore, sundaysBetween, yearRange } from "@/lib/newcomer";
 import type { AttendMaster, ClassInfo } from "@/types/types";
 import type { Member } from "@/lib/member";
 
@@ -25,6 +25,38 @@ describe("sundaysBetween", () => {
   it("일요일만 최근 순으로 돌려주고 끝 날짜도 포함한다", () => {
     expect(sundaysBetween("2026-12-01", "2026-12-21")).toEqual(["2026-12-20", "2026-12-13", "2026-12-06"]);
     expect(sundaysBetween("2026-12-14", "2026-12-20")[0]).toBe("2026-12-20");
+  });
+});
+
+describe("yearRange", () => {
+  const members = [member(1, "20240310"), member(2, "2026-05-01"), member(3, null), member(4, "2020-01-01", { mngrSe: "T" })];
+
+  it("기본은 올해이며 오늘까지이고, 연도 목록은 가장 이른 학생 등록 연도부터다", () => {
+    expect(yearRange(undefined, "2026-12-28", members)).toEqual({ year: 2026, years: [2026, 2025, 2024], from: "2026-01-01", to: "2026-12-28" });
+  });
+
+  it("지난 해는 12월 31일까지다", () => {
+    expect(yearRange("2024", "2026-12-28", members)).toMatchObject({ year: 2024, from: "2024-01-01", to: "2024-12-31" });
+  });
+
+  it("목록에 없는 값은 올해로 본다", () => {
+    for (const value of ["abc", "2027", "2023", ""]) expect(yearRange(value, "2026-12-28", members).year).toBe(2026);
+  });
+});
+
+describe("기준년 조회", () => {
+  it("그해에 등록한 학생만 대상이고 그해의 일요일을 보여 준다", () => {
+    const list = [member(1, "2026-01-01"), member(2, "2025-12-31"), member(3, "20261228")];
+    const { dates, rows } = buildNewcomers("2026-12-28", list, classes, [], "2026-01-01");
+    expect(rows.map((r) => r.memberId).sort()).toEqual([1, 3]);
+    expect(dates).toHaveLength(52);
+    expect([dates[0], dates.at(-1)]).toEqual(["2026-12-27", "2026-01-04"]);
+  });
+
+  it("첫 일요일 전이면 일요일 없이 학생만 보여 준다", () => {
+    const { dates, rows } = buildNewcomers("2027-01-02", [member(1, "2027-01-01")], classes, [], "2027-01-01");
+    expect(dates).toEqual([]);
+    expect(rows[0]).toMatchObject({ total: 0, warn: false });
   });
 });
 

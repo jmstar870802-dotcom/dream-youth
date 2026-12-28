@@ -1,4 +1,4 @@
-// 새친구관리의 6개월 대상 학생과 주차별 출석표를 계산한다
+// 새친구 대상 학생(기준년 또는 최근 6개월)과 주차별 출석표를 계산한다
 import type { Member } from "@/lib/member";
 import type { AttendMaster, ClassInfo } from "@/types/types";
 
@@ -41,8 +41,21 @@ export function sundaysBetween(from: string, to: string) {
   return result;
 }
 
-export function buildNewcomers(base: string, members: Member[], classes: ClassInfo[], records: AttendMaster[]) {
-  const start = monthsBefore(base, 6);
+// 주소의 ?year= 값으로 조회 기간을 정한다. 목록에 없는 값은 올해이고, 올해는 오늘까지다.
+export function yearRange(param: string | undefined, today: string, members: Member[]) {
+  const current = Number(today.slice(0, 4));
+  const registered = members
+    .filter((m) => m.mngrSe === "S" && m.registrDate)
+    .map((m) => Number(m.registrDate!.slice(0, 4)))
+    .filter((y) => y > 0 && y <= current);
+  const first = Math.min(current, ...registered);
+  const years = Array.from({ length: current - first + 1 }, (_, i) => current - i);
+  const year = years.includes(Number(param)) ? Number(param) : current;
+  return { year, years, from: `${year}-01-01`, to: year === current ? today : `${year}-12-31` };
+}
+
+// start~base에 등록한 학생이 대상이다. start를 생략하면 base에서 6개월 전이다.
+export function buildNewcomers(base: string, members: Member[], classes: ClassInfo[], records: AttendMaster[], start = monthsBefore(base, 6)) {
   const dates = sundaysBetween(start, base);
   // 날짜별로 학생의 출석 여부를 모은다. 같은 날 기록이 둘 이상이면 출석을 우선한다.
   const attend = new Map<string, "Y" | "N">();
