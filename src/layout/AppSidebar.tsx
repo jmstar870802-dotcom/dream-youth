@@ -45,6 +45,7 @@ const navItems: NavItem[] = [
     subItems: [
       { name: "코드관리", path: "/code", pro: false },
       { name: "반코드관리", path: "/class", pro: false },
+      { name: "접속로그", path: "/access-log", pro: false },
     ],
   },
   {

@@ -98,3 +98,8 @@
 
 ## 선생님관리 관리자 전용
 - 메뉴는 `adminOnly`로 숨기고, 페이지는 첫 화면으로 보내며, 관리자가 아니면 저장·삭제 action은 학생만 대상으로 한다. 요청의 구분값을 믿지 않고 대상의 `mngrSe`를 DB에서 확인한다.
+
+## 접속로그
+- 로그인 성공·실패만 남긴다(사용자 확인). `authorize`에서 저장하며 저장 실패는 로그인에 영향을 주지 않는다.
+- `AccessLog`는 `dream-sheet-server`의 schema에 추가하고 `db push`로 반영했다(SQL은 `CREATE TABLE`과 색인 하나). 서버 저장소는 커밋하지 않았다.
+- 설계: `docs/superpowers/specs/2026-12-28-access-log-design.md`

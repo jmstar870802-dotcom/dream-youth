@@ -203,3 +203,15 @@ model PointMgt{
   updateId String?
   updateDate String?
 }
+
+// 로그인 성공·실패 이력. userName은 성공이면 회원 성명, 실패면 입력한 아이디다.
+model AccessLog{
+  id Int @id @default(autoincrement())
+  userName String
+  mngrSe String?
+  successYn String
+  userAgent String?
+  loginDate String
+
+  @@index([loginDate])
+}
