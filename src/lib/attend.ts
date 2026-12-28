@@ -12,13 +12,6 @@ export interface AttendStudent extends AttendEntry {
   name: string;
 }
 
-// 한국 시간 기준 오늘 이후의 첫 일요일(오늘이 일요일이면 오늘)을 YYYY-MM-DD로 돌려준다.
-export function upcomingSunday(now: Date = new Date()) {
-  const today = new Date(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(now));
-  today.setUTCDate(today.getUTCDate() + ((7 - today.getUTCDay()) % 7));
-  return today.toISOString().slice(0, 10);
-}
-
 // 출석일자 이후에 등록한 학생은 제외한다. 등록일이 없는 학생은 항상 보여준다. "-"를 제거한 뒤 비교한다.
 export const isRegistered = (registrDate: string | null, date: string) =>
   !registrDate || registrDate.replaceAll("-", "") <= date.replaceAll("-", "");

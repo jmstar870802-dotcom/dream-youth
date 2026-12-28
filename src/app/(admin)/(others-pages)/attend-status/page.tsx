@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import AttendStatus from "@/components/attend/AttendStatus";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { loadError } from "@/lib/api";
-import { CodeNames, splitAttendance, StatusRow, upcomingSunday } from "@/lib/attend";
+import { CodeNames, splitAttendance, StatusRow } from "@/lib/attend";
 import { authOptions } from "@/lib/auth";
+import { lastSunday } from "@/lib/dashboard";
 import { listAttends } from "@/server/attend";
 import { listClasses } from "@/server/class";
 import { getCodeNames } from "@/server/code";
@@ -23,7 +24,7 @@ export default async function AttendStatusPage({
   if (!(await getServerSession(authOptions))) redirect("/signin");
 
   const params = await searchParams;
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.date ?? "") ? params.date! : upcomingSunday();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.date ?? "") ? params.date! : lastSunday();
   let status: { present: StatusRow[]; absent: StatusRow[] } = { present: [], absent: [] };
   let error = "";
 
