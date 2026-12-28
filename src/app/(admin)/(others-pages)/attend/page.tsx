@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import AttendManager from "@/components/attend/AttendManager";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import { loadError } from "@/lib/api";
-import { AttendStudent, isRegistered, studentLabel, teacherClassId, upcomingSunday } from "@/lib/attend";
+import { AttendStudent, isRegistered, studentLabel, teacherClassId } from "@/lib/attend";
 import { authOptions } from "@/lib/auth";
+import { lastSunday } from "@/lib/dashboard";
 import { classTeachers } from "@/lib/member";
 import { listAttends } from "@/server/attend";
 import { listClasses } from "@/server/class";
@@ -14,7 +15,7 @@ import { getCodeNames } from "@/server/code";
 import { listMembers } from "@/server/member";
 import { Member } from "@/lib/member";
 
-export const metadata: Metadata = { title: "출석관리" };
+export const metadata: Metadata = { title: "출석체크" };
 
 export default async function AttendPage({
   searchParams,
@@ -27,7 +28,7 @@ export default async function AttendPage({
   const isTeacher = session.user.mngrSe === "T";
 
   const params = await searchParams;
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.date ?? "") ? params.date! : upcomingSunday();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(params.date ?? "") ? params.date! : lastSunday();
 
   let classes: { classId: string; className: string; teachers: string }[] = [];
   let students: AttendStudent[] = [];
@@ -86,7 +87,7 @@ export default async function AttendPage({
 
   return (
     <div className="max-md:-mx-2.5">
-      <PageBreadcrumb pageTitle="출석관리" />
+      <PageBreadcrumb pageTitle="출석체크" />
       {error && (
         <p className="mb-4 rounded-lg border border-error-500 px-4 py-3 text-sm text-error-500">
           {error}
