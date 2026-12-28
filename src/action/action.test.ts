@@ -51,11 +51,25 @@ describe("action", () => {
   it("관리자가 아니면 선생님 저장·삭제를 막고 학생 저장은 허용한다", async () => {
     user.current = { userId: "u1", mngrSe: "T" };
     const blocked = { status: false, error: "관리자만 사용할 수 있습니다." };
+    server.listMembers.mockResolvedValue([{ id: 3, mngrSe: "S" }]);
     expect(await saveMemberAction("T", 3, { userName: "a" })).toEqual(blocked);
     expect(await deleteMemberAction("T", 3)).toEqual(blocked);
     expect(server.updateMember).not.toHaveBeenCalled();
     expect(server.deleteMember).not.toHaveBeenCalled();
     expect((await saveMemberAction("S", 3, { userName: "a" })).status).toBe(true);
+  });
+
+  it("관리자가 아니면 학생 저장·삭제에 선생님·관리자 번호를 넣어도 막는다", async () => {
+    user.current = { userId: "u1", mngrSe: "T" };
+    server.listMembers.mockResolvedValue([{ id: 7, mngrSe: "T" }, { id: 8, mngrSe: "ADMIN" }, { id: 9, mngrSe: "S" }]);
+    for (const id of [7, 8]) {
+      expect((await saveMemberAction("S", id, { userName: "a" })).status).toBe(false);
+      expect((await deleteMemberAction("S", id)).status).toBe(false);
+    }
+    expect((await deleteMemberAction("X" as "S", 7)).status).toBe(false);
+    expect(server.updateMember).not.toHaveBeenCalled();
+    expect(server.deleteMember).not.toHaveBeenCalled();
+    expect((await deleteMemberAction("S", 9)).status).toBe(true);
   });
 
   it("출석은 비고 공백을 지워 저장한다", async () => {
