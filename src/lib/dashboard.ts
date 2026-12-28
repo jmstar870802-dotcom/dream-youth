@@ -32,8 +32,7 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
   const first = new Date(`${base}T00:00:00Z`);
   first.setUTCDate(first.getUTCDate() - 7 * (WEEKS - 1));
   const sundays = sundaysBetween(first.toISOString().slice(0, 10), base).reverse();
-  const count = (date: string) =>
-    new Set(records.filter((r) => r.attendDate === date).flatMap((r) => r.attendDetail.filter((d) => d.attendYn === "Y").map((d) => d.memberId))).size;
+  const count = (date: string) => splitAttendance(date, members, classes, records.filter((r) => r.attendDate === date)).present.length;
 
   // 학년별 출석. 학교의 중·고 구분과 학년(1~3)으로 나누고, 예비중이 아닌 나머지는 "해당없음"으로 모은다.
   const memberOf = new Map(members.map((m) => [m.id, m]));

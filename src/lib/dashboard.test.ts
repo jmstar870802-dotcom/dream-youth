@@ -37,6 +37,14 @@ describe("buildDashboard", () => {
     expect(weeks.slice(-2)).toEqual([{ label: "12/13", count: 1 }, { label: "12/20", count: 2 }]);
   });
 
+  it("주간 출석의 기준 주는 이번 주 출석과 같은 대상(등록일이 지난 학생)만 센다", () => {
+    // 4는 선생님, 9는 학생 목록에 없는 ID, 5는 기준일 이후 등록
+    const list = [...members, member(5, "2026-12-27")];
+    const d = buildDashboard(base, list, classes, [record(base, [1, "Y"], [4, "Y"], [5, "Y"], [9, "Y"])]);
+    expect(d.present).toBe(1);
+    expect(d.weeks.at(-1)?.count).toBe(d.present);
+  });
+
   it("학교 코드의 M/H로 중·고 학년을 나누고, 예비중(N)과 해당없음(Z)을 따로 센다", () => {
     const schools = [{ cdSysDef: "001", cdConn1: "M" }, { cdSysDef: "017", cdConn1: "H" }, { cdSysDef: "900", cdConn1: "N" }, { cdSysDef: "999", cdConn1: "Z" }];
     const s = (id: number, school: string | null, grade: string | null) => member(id, "2026-01-01", { school, grade });
