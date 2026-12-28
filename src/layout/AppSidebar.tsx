@@ -32,7 +32,8 @@ type NavItem = {
 };
 
 const navItems: NavItem[] = [
-  ...mainMenu.map(({ name, path, icon: Icon }) => ({
+  ...mainMenu.map(({ name, path, icon: Icon, adminOnly }) => ({
+    adminOnly,
     name,
     path,
     icon: <Icon className="size-6 text-violet-600 dark:text-violet-400" />,

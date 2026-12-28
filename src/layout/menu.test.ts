@@ -17,6 +17,10 @@ describe("mainMenu", () => {
     ]);
   });
 
+  it("선생님관리는 관리자에게만 보인다", () => {
+    expect(mainMenu.filter((m) => m.adminOnly).map((m) => m.path)).toEqual(["/teacher"]);
+  });
+
   it("모든 경로에 페이지가 있다", () => {
     for (const { path } of mainMenu) {
       expect(existsSync(`src/app/(admin)/(others-pages)${path}/page.tsx`), path).toBe(true);

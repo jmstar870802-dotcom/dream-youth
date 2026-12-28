@@ -11,7 +11,7 @@ import {
   Users,
 } from "lucide-react";
 
-export const mainMenu: { name: string; path: string; icon: LucideIcon }[] = [
+export const mainMenu: { name: string; path: string; icon: LucideIcon; adminOnly?: boolean }[] = [
   { name: "출석체크", path: "/attend", icon: ClipboardCheck },
   { name: "학생관리", path: "/student", icon: Users },
   { name: "새친구관리", path: "/newcomer", icon: UserPlus },
@@ -19,5 +19,5 @@ export const mainMenu: { name: string; path: string; icon: LucideIcon }[] = [
   { name: "출석쿠폰", path: "/coupon", icon: Ticket },
   { name: "출석통계", path: "/attend-status", icon: ChartNoAxesCombined },
   { name: "행사일정", path: "/event", icon: CalendarDays },
-  { name: "선생님관리", path: "/teacher", icon: UserCog },
+  { name: "선생님관리", path: "/teacher", icon: UserCog, adminOnly: true },
 ];

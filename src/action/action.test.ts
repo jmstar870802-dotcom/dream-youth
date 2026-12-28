@@ -3,12 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { saveAttendAction } from "@/action/attend.action";
 import { saveClassAction } from "@/action/class.action";
 import { saveCodeDetailAction } from "@/action/code.action";
-import { saveMemberAction } from "@/action/member.action";
+import { deleteMemberAction, saveMemberAction } from "@/action/member.action";
 
 const server = vi.hoisted(() => ({
   saveAttend: vi.fn(),
   createMember: vi.fn(),
   updateMember: vi.fn(),
+  deleteMember: vi.fn(),
   updateClass: vi.fn(),
   createCodeDetail: vi.fn(),
   updateCodeDetail: vi.fn(),
@@ -45,6 +46,16 @@ describe("action", () => {
     expect((await saveCodeDetailAction({ isNew: true, cdField: "A", cdSysDef: "1", nmSysDef: "n" })).status).toBe(false);
     expect(server.updateClass).not.toHaveBeenCalled();
     expect(server.createCodeDetail).not.toHaveBeenCalled();
+  });
+
+  it("관리자가 아니면 선생님 저장·삭제를 막고 학생 저장은 허용한다", async () => {
+    user.current = { userId: "u1", mngrSe: "T" };
+    const blocked = { status: false, error: "관리자만 사용할 수 있습니다." };
+    expect(await saveMemberAction("T", 3, { userName: "a" })).toEqual(blocked);
+    expect(await deleteMemberAction("T", 3)).toEqual(blocked);
+    expect(server.updateMember).not.toHaveBeenCalled();
+    expect(server.deleteMember).not.toHaveBeenCalled();
+    expect((await saveMemberAction("S", 3, { userName: "a" })).status).toBe(true);
   });
 
   it("출석은 비고 공백을 지워 저장한다", async () => {

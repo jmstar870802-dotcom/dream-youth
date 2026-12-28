@@ -1,7 +1,7 @@
 // 선생님·학생(Member) 저장·삭제 server action
 "use server";
 import { randomUUID } from "crypto";
-import { fail, runAction } from "@/lib/api";
+import { fail, runAction, runAdminAction } from "@/lib/api";
 import { isValidDate, MEMBER_FIELDS, MemberRole, ROLE_PATH } from "@/lib/member";
 import { createMember, deleteMember, updateMember } from "@/server/member";
 
@@ -21,12 +21,13 @@ export async function saveMemberAction(
   }
 
   const path = ROLE_PATH[role];
+  const run = role === "T" ? runAdminAction : runAction;
   if (id !== undefined) {
-    return runAction(path, (updateId) => updateMember(Number(id), { ...data, updateId }));
+    return run(path, (updateId) => updateMember(Number(id), { ...data, updateId }));
   }
 
   // 로그인 아이디는 성명, 암호는 생년월일 8자리. 생년월일이 없으면 로그인할 수 없는 임의의 암호를 넣는다.
-  return runAction(path, (insertId) =>
+  return run(path, (insertId) =>
     createMember({
       birthday: "",
       ...data,
@@ -40,5 +41,6 @@ export async function saveMemberAction(
 }
 
 export async function deleteMemberAction(role: MemberRole, id: number) {
-  return runAction(ROLE_PATH[role], () => deleteMember(Number(id)));
+  const run = role === "T" ? runAdminAction : runAction;
+  return run(ROLE_PATH[role], () => deleteMember(Number(id)));
 }
