@@ -40,16 +40,16 @@ export function WeeklyAttendChart({ weeks }: { weeks: { label: string; count: nu
 }
 
 export function AttendRateChart({ rates }: { rates: DashboardData["rates"] }) {
-  const [opened, setOpened] = useState<string | null>(null); // 학년별로 펼친 부서. 다시 누르면 닫는다.
+  const [opened, setOpened] = useState<string | null>("중학교"); // 학년별로 펼친 부서. 처음에는 중등부이고, 다시 누르면 닫는다.
   const grades = rates.find((r) => r.label === opened)?.grades;
   return (
     <div className={boxClass}>
       <h3 className={titleClass}>이번 주 출석현황</h3>
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {DEPARTMENTS.map(([name, label]) => {
           const { present = 0, total = 0 } = rates.find((r) => r.label === label) ?? {};
           return (
-            <Button key={name} size="sm" buttonType="button" variant={opened === label ? "primary" : "outline"} onClick={() => setOpened(opened === label ? null : label)}>
+            <Button key={name} className="flex-1 whitespace-nowrap !text-[15.5pt]" size="sm" buttonType="button" variant={opened === label ? "primary" : "outline"} onClick={() => setOpened(opened === label ? null : label)}>
               {name} {present}/{total}
             </Button>
           );
