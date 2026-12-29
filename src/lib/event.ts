@@ -78,16 +78,19 @@ export const birthdayEvents = (birthdays: Birthday[], years: number[]) =>
 // 그 날짜가 속한 주의 일요일
 export const weekStart = (date: string) => addDays(date, -new Date(`${date}T00:00:00Z`).getUTCDay());
 
-// 일요일부터 토요일까지에 걸친 일정(시작일순)과 그 주의 생일(날짜, 이름순)
+// 일요일부터 토요일까지 날짜별 일정(여러 날 일정은 날마다)과 생일 이름(가나다순)
 export function weekSchedule(start: string, events: EventItem[], birthdays: Birthday[]) {
-  const end = addDays(start, 6);
   const year = Number(start.slice(0, 4));
-  return {
-    end,
-    events: events.filter((e) => e.startDate <= end && e.endDate >= start),
-    birthdays: [year, year + 1]
-      .flatMap((y) => birthdays.map((b) => ({ date: birthdayEvents([b], [y])[0].start, name: b.name })))
-      .filter((b) => b.date >= start && b.date <= end)
-      .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, "ko")),
-  };
+  const dated = birthdayEvents(birthdays, [year, year + 1]);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(start, i);
+    return {
+      date,
+      events: events.filter((e) => e.startDate <= date && e.endDate >= date),
+      birthdays: dated
+        .filter((b) => b.start === date)
+        .map((b) => b.title.replace("🎂 ", ""))
+        .sort((a, b) => a.localeCompare(b, "ko")),
+    };
+  });
 }

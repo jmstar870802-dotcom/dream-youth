@@ -61,13 +61,13 @@ describe("주간 일정", () => {
     expect(weekStart("2027-01-02")).toBe("2026-12-27");
   });
 
-  it("그 주에 걸친 일정과 그 주의 생일을 날짜순으로 고른다", () => {
+  it("일요일부터 토요일까지 날짜마다 그날의 일정과 생일을 모두 담는다", () => {
     const event = (id: number, startDate: string, endDate: string) => ({ id, title: `일정${id}`, startDate, endDate, color: "primary" });
-    const events = [event(1, "2026-12-20", "2026-12-27"), event(2, "2027-01-02", "2027-01-05"), event(3, "2027-01-03", "2027-01-03"), event(4, "2026-12-26", "2026-12-26")];
-    const birthdays = [{ id: 1, name: "나", monthDay: "01-01" }, { id: 2, name: "가", monthDay: "12-28" }, { id: 3, name: "다", monthDay: "01-03" }];
-    const week = weekSchedule("2026-12-27", events, birthdays);
-    expect(week.end).toBe("2027-01-02");
-    expect(week.events.map((e) => e.id)).toEqual([1, 2]);
-    expect(week.birthdays).toEqual([{ date: "2026-12-28", name: "가" }, { date: "2027-01-01", name: "나" }]);
+    const events = [event(1, "2026-12-20", "2026-12-28"), event(2, "2026-12-28", "2026-12-28"), event(3, "2027-01-03", "2027-01-03")];
+    const birthdays = [{ id: 1, name: "나", monthDay: "01-01" }, { id: 2, name: "다", monthDay: "12-28" }, { id: 3, name: "가", monthDay: "12-28" }];
+    const days = weekSchedule("2026-12-27", events, birthdays);
+    expect(days.map((d) => d.date)).toEqual(["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]);
+    expect(days.map((d) => d.events.map((e) => e.id))).toEqual([[1], [1, 2], [], [], [], [], []]);
+    expect(days.map((d) => d.birthdays)).toEqual([[], ["가", "다"], [], [], [], ["나"], []]);
   });
 });
