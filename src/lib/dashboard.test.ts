@@ -25,9 +25,9 @@ describe("buildDashboard", () => {
   const members = [member(1, "2026-01-01"), member(2, "2026-01-01"), member(3, "2026-12-01"), member(4, "2026-01-01", { mngrSe: "T" })];
   const records = [record("2026-12-20", [1, "Y"], [2, "N"], [3, "Y"]), record("2026-12-13", [1, "Y"])];
 
-  it("기준 일요일의 등록·출석·결석·새친구·출석률을 센다", () => {
+  it("기준 일요일의 등록·출석·새친구·출석률을 센다", () => {
     const d = buildDashboard(base, members, classes, records);
-    expect(d).toMatchObject({ date: base, registered: 3, present: 2, absent: 1, newcomers: 3, rate: 67 });
+    expect(d).toMatchObject({ date: base, registered: 3, present: 2, newcomers: 3, rate: 67 });
   });
 
   it("새친구는 기준일과 같은 해에 등록한 학생만 기준일까지 센다", () => {

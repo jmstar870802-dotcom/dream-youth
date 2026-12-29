@@ -1,4 +1,4 @@
-// 첫 화면 대시보드의 통계(등록·출석·결석·새친구, 주간 출석, 출석률)를 계산한다
+// 첫 화면 대시보드의 통계(등록·출석·새친구, 주간 출석, 출석률)를 계산한다
 import { splitAttendance } from "@/lib/attend";
 import type { Member } from "@/lib/member";
 import { sundaysBetween } from "@/lib/newcomer";
@@ -11,7 +11,6 @@ export interface DashboardData {
   date: string; // 통계 기준 일요일
   registered: number;
   present: number;
-  absent: number;
   newcomers: number;
   rate: number; // 출석률(%)
   weeks: { label: string; count: number }[]; // 오래된 주부터
@@ -56,7 +55,6 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
     date: base,
     registered,
     present: present.length,
-    absent: absent.length,
     newcomers: members.filter((m) => m.mngrSe === "S" && m.useYn === "Y" && m.registrDate?.startsWith(base.slice(0, 4)) && m.registrDate.replaceAll("-", "") <= base.replaceAll("-", "")).length,
     rate: registered ? Math.round((present.length / registered) * 100) : 0,
     grades,
