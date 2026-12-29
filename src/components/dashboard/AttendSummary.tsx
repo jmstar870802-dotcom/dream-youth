@@ -26,10 +26,12 @@ export default function AttendSummary({ data, today, events, birthdays }: { data
           </div>
         ))}
       </div>
-      <div className="col-span-12">
+      <div className="col-span-12 md:col-span-6">
+        <WeekSchedule today={today} events={events} birthdays={birthdays} />
+      </div>
+      <div className="col-span-12 md:col-span-6">
         <AttendRateChart rates={data.rates} />
       </div>
-      <WeekSchedule today={today} events={events} birthdays={birthdays} />
     </div>
   );
 }
