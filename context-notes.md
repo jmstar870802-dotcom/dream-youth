@@ -108,3 +108,4 @@
 - DB 저장, 관리자만 편집(사용자 승인). `EventSchedule` 반영 SQL은 `CREATE TABLE` 하나였다. 서버 저장소는 커밋하지 않았다.
 - 템플릿의 `components/calendar/Calendar.tsx`(`/calendar`)는 저장이 없는 예제라 고치지 않고 `components/event/EventCalendar.tsx`를 새로 만들었다.
 - 설계: `docs/superpowers/specs/2026-12-29-event-calendar-design.md`
+- 생일 표시: 2001년 이후 출생(2000년생까지 제외)한 사용 중인 회원. 암호가 생년월일이라 화면에는 월·일만 보낸다.

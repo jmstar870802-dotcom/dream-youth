@@ -1,6 +1,6 @@
 // 행사일정 입력 검사와 달력 표시 변환 테스트
 import { describe, expect, it } from "vitest";
-import { addDays, toCalendarEvent, validateEvent } from "@/lib/event";
+import { addDays, birthdayEvents, listBirthdays, toCalendarEvent, validateEvent } from "@/lib/event";
 
 const input = { title: "수련회", startDate: "2027-01-10", endDate: "2027-01-12", color: "primary" };
 
@@ -31,5 +31,25 @@ describe("toCalendarEvent", () => {
   it("해를 넘겨도 날짜를 계산한다", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(addDays("2027-01-01", -1)).toBe("2026-12-31");
+  });
+});
+
+describe("생일", () => {
+  const member = (id: number, birthday: string, useYn = "Y") => ({ id, userName: `학생${id}`, birthday, useYn });
+
+  it("2001년 이후 출생한 사용 중인 회원의 월·일만 남긴다", () => {
+    const list = [member(1, "2010-03-05"), member(2, "20110704"), member(3, "2000-12-31"), member(4, ""), member(5, "2010-02-30"), member(6, "2010-01-01", "N")];
+    expect(listBirthdays(list)).toEqual([
+      { id: 1, name: "학생1", monthDay: "03-05" },
+      { id: 2, name: "학생2", monthDay: "07-04" },
+    ]);
+  });
+
+  it("보이는 해마다 만들고, 2월 29일은 평년에 28일로 보인다", () => {
+    const events = birthdayEvents([{ id: 1, name: "가", monthDay: "02-29" }], [2027, 2028]);
+    expect(events.map((e) => [e.id, e.start, e.title])).toEqual([
+      ["birthday-1-2027", "2027-02-28", "🎂 가"],
+      ["birthday-1-2028", "2028-02-29", "🎂 가"],
+    ]);
   });
 });

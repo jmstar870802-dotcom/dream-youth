@@ -1,4 +1,4 @@
-// 행사일정 달력(월·주·일)과 일정 입력 팝업
+// 행사일정 달력(월·주·일, 생일 표시)과 일정 입력 팝업
 "use client";
 import { useState, useTransition } from "react";
 import type { EventContentArg } from "@fullcalendar/core";
@@ -10,7 +10,7 @@ import timeGridPlugin from "@fullcalendar/timegrid";
 import { deleteEventAction, saveEventAction } from "@/action/event.action";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
-import { addDays, EVENT_COLORS, EventInput, EventItem, toCalendarEvent } from "@/lib/event";
+import { addDays, Birthday, birthdayEvents, EVENT_COLORS, EventInput, EventItem, toCalendarEvent } from "@/lib/event";
 
 type Form = EventInput & { id?: number };
 
@@ -25,7 +25,8 @@ const renderEvent = ({ event }: EventContentArg) => (
   </div>
 );
 
-export default function EventCalendar({ events, canEdit }: { events: EventItem[]; canEdit: boolean }) {
+export default function EventCalendar({ events, birthdays, canEdit }: { events: EventItem[]; birthdays: Birthday[]; canEdit: boolean }) {
+  const [year, setYear] = useState(() => Number(today().slice(0, 4))); // 보이는 달력의 첫 해
   const [form, setForm] = useState<Form | null>(null);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -54,7 +55,9 @@ export default function EventCalendar({ events, canEdit }: { events: EventItem[]
           initialView="dayGridMonth"
           headerToolbar={{ left: canEdit ? "prev,next addEventButton" : "prev,next", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay" }}
           customButtons={{ addEventButton: { text: "일정 추가 +", click: () => openNew() } }}
-          events={events.map(toCalendarEvent)}
+          // 한 화면은 길어야 두 해에 걸친다.
+          events={[...events.map(toCalendarEvent), ...birthdayEvents(birthdays, [year, year + 1])]}
+          datesSet={({ start }) => setYear(start.getFullYear())}
           eventContent={renderEvent}
           selectable={canEdit}
           select={({ startStr, endStr, allDay }) => {

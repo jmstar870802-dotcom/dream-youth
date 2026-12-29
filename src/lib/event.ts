@@ -44,3 +44,33 @@ export const toCalendarEvent = ({ id, title, startDate, endDate, color }: EventI
   allDay: true,
   extendedProps: { color },
 });
+
+export interface Birthday {
+  id: number;
+  name: string;
+  monthDay: string; // MM-DD. 암호가 생년월일이라 태어난 해는 화면으로 보내지 않는다.
+}
+
+// 생년월일이 있고 2001년 이후에 태어난, 사용 중인 회원만 고른다.
+export function listBirthdays(members: { id: number; userName: string; birthday: string | null; useYn: string }[]): Birthday[] {
+  return members.flatMap(({ id, userName, birthday, useYn }) => {
+    const digits = birthday?.replace(/\D/g, "") ?? "";
+    const date = `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+    if (useYn !== "Y" || !isDate(date) || date < "2001") return [];
+    return [{ id, name: userName, monthDay: date.slice(5) }];
+  });
+}
+
+export const birthdayEvents = (birthdays: Birthday[], years: number[]) =>
+  years.flatMap((year) =>
+    birthdays.map(({ id, name, monthDay }) => {
+      const date = `${year}-${monthDay}`;
+      return {
+        id: `birthday-${id}-${year}`,
+        title: `🎂 ${name}`,
+        start: isDate(date) ? date : `${year}-02-28`,
+        allDay: true,
+        extendedProps: { color: "warning" },
+      };
+    }),
+  );
