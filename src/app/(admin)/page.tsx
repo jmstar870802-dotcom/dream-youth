@@ -26,7 +26,7 @@ export default async function HomePage() {
     const [members, classes, records, schools] = await Promise.all([
       listMembers(),
       listClasses(),
-      listAttendsBetween(monthsBefore(base, 6), base),
+      listAttendsBetween(monthsBefore(base, 2), base),
       getCode("A001").then((c) => c.codeDetail, () => []),
     ]);
     data = buildDashboard(base, members, classes, records, schools);

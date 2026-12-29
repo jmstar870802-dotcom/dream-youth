@@ -1,7 +1,7 @@
 // 첫 화면 대시보드의 통계(등록·출석·결석·새친구, 주간 출석, 출석률)를 계산한다
 import { splitAttendance } from "@/lib/attend";
 import type { Member } from "@/lib/member";
-import { buildNewcomers, sundaysBetween } from "@/lib/newcomer";
+import { sundaysBetween } from "@/lib/newcomer";
 import type { AttendMaster, ClassInfo } from "@/types/types";
 
 const WEEKS = 8;
@@ -25,7 +25,7 @@ export function lastSunday(now: Date = new Date()) {
   return today.toISOString().slice(0, 10);
 }
 
-// records는 새친구 판단에 필요한 6개월치 출석부이며, 주간 출석도 여기서 함께 센다.
+// records는 최근 8주의 출석부다. 새친구는 기준일과 같은 해에 등록한(기준일까지) 학생이다.
 export function buildDashboard(base: string, members: Member[], classes: ClassInfo[], records: AttendMaster[], schools: { cdSysDef: string; cdConn1: string | null }[] = []): DashboardData {
   const { present, absent } = splitAttendance(base, members, classes, records.filter((r) => r.attendDate === base));
   const registered = present.length + absent.length;
@@ -57,7 +57,7 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
     registered,
     present: present.length,
     absent: absent.length,
-    newcomers: buildNewcomers(base, members, classes, records).rows.length,
+    newcomers: members.filter((m) => m.mngrSe === "S" && m.useYn === "Y" && m.registrDate?.startsWith(base.slice(0, 4)) && m.registrDate.replaceAll("-", "") <= base.replaceAll("-", "")).length,
     rate: registered ? Math.round((present.length / registered) * 100) : 0,
     grades,
     weeks: sundays.map((d) => ({ label: d.slice(5).replace("-", "/"), count: count(d) })),

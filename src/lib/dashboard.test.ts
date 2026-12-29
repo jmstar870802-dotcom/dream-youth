@@ -27,7 +27,13 @@ describe("buildDashboard", () => {
 
   it("기준 일요일의 등록·출석·결석·새친구·출석률을 센다", () => {
     const d = buildDashboard(base, members, classes, records);
-    expect(d).toMatchObject({ date: base, registered: 3, present: 2, absent: 1, newcomers: 1, rate: 67 });
+    expect(d).toMatchObject({ date: base, registered: 3, present: 2, absent: 1, newcomers: 3, rate: 67 });
+  });
+
+  it("새친구는 기준일과 같은 해에 등록한 학생만 기준일까지 센다", () => {
+    // 1은 작년, 2는 올해 첫날, 3은 기준일 이후 등록
+    const list = [member(1, "2025-12-28"), member(2, "2026-01-01"), member(3, "2026-12-27")];
+    expect(buildDashboard(base, list, classes, []).newcomers).toBe(1);
   });
 
   it("최근 8주의 출석 인원을 오래된 주부터 돌려준다", () => {
