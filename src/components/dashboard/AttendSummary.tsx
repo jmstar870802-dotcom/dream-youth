@@ -25,10 +25,10 @@ export default function AttendSummary({ data }: { data: DashboardData }) {
           </div>
         ))}
       </div>
-      <div className="col-span-12 xl:col-span-8">
+      <div className="col-span-12 md:col-span-6">
         <WeeklyAttendChart weeks={data.weeks} />
       </div>
-      <div className="col-span-12 xl:col-span-4">
+      <div className="col-span-12 md:col-span-6">
         <AttendRateChart rates={data.rates} />
       </div>
       <div className="col-span-12">
