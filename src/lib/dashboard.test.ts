@@ -51,18 +51,18 @@ describe("buildDashboard", () => {
     expect(d.weeks.at(-1)?.count).toBe(d.present);
   });
 
-  it("출석률은 고등학교와 중학교(예비중 포함)로 나누고 해당없음은 뺀다", () => {
+  it("출석 인원은 고등학교와 중학교(예비중 포함)로 나누고 해당없음은 뺀다", () => {
     const schools = [{ cdSysDef: "001", cdConn1: "M" }, { cdSysDef: "017", cdConn1: "H" }, { cdSysDef: "900", cdConn1: "N" }];
     const s = (id: number, school: string | null, grade: string | null) => member(id, "2026-01-01", { school, grade });
     // 1·3은 출석, 2는 결석. 4(학교 없음)와 5(학년 오류)는 해당없음
     const list = [s(1, "001", "1"), s(2, "017", "1"), s(3, "900", "0"), s(4, null, null), s(5, "017", "9")];
     expect(buildDashboard(base, list, classes, records, schools).rates).toEqual([
-      { label: "고등학교", present: 0, total: 1, rate: 0, grades: [{ label: "고등학교 1학년", present: 0, total: 1 }] },
-      { label: "중학교", present: 2, total: 2, rate: 100, grades: [{ label: "중학교 1학년", present: 1, total: 1 }, { label: "예비중", present: 1, total: 1 }] },
+      { label: "고등학교", present: 0, total: 1, grades: [{ label: "고등학교 1학년", present: 0, total: 1 }] },
+      { label: "중학교", present: 2, total: 2, grades: [{ label: "중학교 1학년", present: 1, total: 1 }, { label: "예비중", present: 1, total: 1 }] },
     ]);
   });
 
-  it("학생이 없으면 출석률은 0이다", () => {
-    expect(buildDashboard(base, [], classes, []).rates.map((r) => r.rate)).toEqual([0, 0]);
+  it("학생이 없으면 중·고 인원은 0이다", () => {
+    expect(buildDashboard(base, [], classes, []).rates.map((r) => r.total)).toEqual([0, 0]);
   });
 });

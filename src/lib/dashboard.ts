@@ -1,4 +1,4 @@
-// 첫 화면 대시보드의 통계(등록·출석·새친구, 주간 출석, 출석률)를 계산한다
+// 첫 화면 대시보드의 통계(등록·출석·새친구, 주간 출석, 중·고 출석 인원)를 계산한다
 import { splitAttendance } from "@/lib/attend";
 import type { Member } from "@/lib/member";
 import { sundaysBetween } from "@/lib/newcomer";
@@ -18,7 +18,7 @@ export interface DashboardData {
   registered: number;
   present: number;
   newcomers: number;
-  rates: { label: string; present: number; total: number; rate: number; grades: GradeCount[] }[]; // 고등학교·중학교 출석률(%)과 학년별 인원
+  rates: { label: string; present: number; total: number; grades: GradeCount[] }[]; // 고등학교·중학교의 출석 인원과 학년별 인원
   weeks: { label: string; count: number }[]; // 오래된 주부터
 }
 
@@ -54,13 +54,13 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
       target.present += isPresent;
     }
   }
-  // 고등학교·중학교 출석률. 학년별 인원을 합치며, 예비중은 중학교에 넣는다.
+  // 고등학교·중학교 출석 인원. 학년별 인원을 합치며, 예비중은 중학교에 넣는다.
   const rates = ([["고등학교", "H"], ["중학교", "M"]] as const).map(([label, level]) => {
     const list = [1, 2, 3].map((g) => rows.get(`${level}${g}`)!);
     if (level === "M") list.push(preMiddle);
     const sum = (key: "present" | "total") => list.reduce((n, r) => n + r[key], 0);
     const total = sum("total");
-    return { label, present: sum("present"), total, rate: total ? Math.round((sum("present") / total) * 100) : 0, grades: list.filter((g) => g.total > 0) };
+    return { label, present: sum("present"), total, grades: list.filter((g) => g.total > 0) };
   });
 
   return {
