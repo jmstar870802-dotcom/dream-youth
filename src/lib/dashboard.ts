@@ -12,7 +12,7 @@ export interface DashboardData {
   registered: number;
   present: number;
   newcomers: number;
-  rates: { label: string; present: number; total: number; rate: number }[]; // 고등학교·중학교 출석률(%)
+  rates: { label: string; present: number; total: number; rate: number; grades: DashboardData["grades"] }[]; // 고등학교·중학교 출석률(%)과 학년별 인원
   weeks: { label: string; count: number }[]; // 오래된 주부터
   grades: { label: string; present: number; total: number }[]; // 학년별 출석
 }
@@ -57,7 +57,7 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
     if (level === "M") list.push(preMiddle);
     const sum = (key: "present" | "total") => list.reduce((n, r) => n + r[key], 0);
     const total = sum("total");
-    return { label, present: sum("present"), total, rate: total ? Math.round((sum("present") / total) * 100) : 0 };
+    return { label, present: sum("present"), total, rate: total ? Math.round((sum("present") / total) * 100) : 0, grades: list.filter((g) => g.total > 0) };
   });
 
   return {

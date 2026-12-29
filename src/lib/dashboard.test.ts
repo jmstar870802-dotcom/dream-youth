@@ -70,8 +70,8 @@ describe("buildDashboard", () => {
     // 1·3은 출석, 2는 결석. 4(학교 없음)와 5(학년 오류)는 해당없음
     const list = [s(1, "001", "1"), s(2, "017", "1"), s(3, "900", "0"), s(4, null, null), s(5, "017", "9")];
     expect(buildDashboard(base, list, classes, records, schools).rates).toEqual([
-      { label: "고등학교", present: 0, total: 1, rate: 0 },
-      { label: "중학교", present: 2, total: 2, rate: 100 },
+      { label: "고등학교", present: 0, total: 1, rate: 0, grades: [{ label: "고등학교 1학년", present: 0, total: 1 }] },
+      { label: "중학교", present: 2, total: 2, rate: 100, grades: [{ label: "중학교 1학년", present: 1, total: 1 }, { label: "예비중", present: 1, total: 1 }] },
     ]);
   });
 
