@@ -165,6 +165,7 @@ export default function AttendManager({ date, classes, selected, students, saved
             <Table className="max-md:block">
               <TableHeader className="sticky top-0 z-10 max-md:hidden">
                 <TableRow>
+                  <TableCell isHeader className={`${headClass} w-16 whitespace-nowrap`}>번호</TableCell>
                   <TableCell isHeader className={headClass}>학생명</TableCell>
                   <TableCell isHeader className={headClass}>출석여부</TableCell>
                   <TableCell isHeader className={`${headClass} w-1/2`}>비고</TableCell>
@@ -173,9 +174,14 @@ export default function AttendManager({ date, classes, selected, students, saved
               <TableBody className="divide-y divide-gray-100 max-md:block max-md:space-y-2 max-md:divide-y-0 max-md:bg-gray-100 max-md:p-1.5 dark:divide-white/[0.05] dark:max-md:bg-black/30">
                 {shownRows.map((r) => (
                   <TableRow key={`${key}|${r.memberId}`} className="max-md:flex max-md:flex-col max-md:rounded-xl max-md:border max-md:border-l-4 max-md:border-gray-300 max-md:border-l-brand-500 max-md:bg-white max-md:py-2 max-md:shadow-sm dark:max-md:border-gray-700 dark:max-md:border-l-brand-400 dark:max-md:bg-gray-900">
+                    {/* 검색해도 번호가 바뀌지 않도록 전체 명단의 순서를 쓴다. */}
+                    <TableCell className={`${cellClass} text-center max-md:hidden`}>{rows.indexOf(r) + 1}</TableCell>
                     <TableCell className={`${cellClass} whitespace-nowrap text-center max-md:flex max-md:gap-3 max-md:py-1.5`}>
                       <MobileLabel text="학생명" />
-                      <span className="font-bold text-gray-900 dark:text-white">{r.name}</span>
+                      <span className="font-bold text-gray-900 dark:text-white">
+                        <span className="md:hidden">{rows.indexOf(r) + 1}. </span>
+                        {r.name}
+                      </span>
                     </TableCell>
                     <TableCell className={`${cellClass} max-md:flex max-md:items-center max-md:gap-3 max-md:py-1.5`}>
                       <MobileLabel text="출석" />
