@@ -46,7 +46,7 @@ export function AttendRateChart({ rates }: { rates: { label: string; present: nu
         track: { background: "rgba(152,162,179,0.25)" },
         dataLabels: {
           name: { show: false },
-          value: { fontSize: "24px", fontWeight: "600", offsetY: -2, color: "#465fff", formatter: (value) => `${value}%` },
+          value: { fontSize: "36px", fontWeight: "600", offsetY: -10, color: "#465fff", formatter: (value) => `${value}%` },
         },
       },
     },
@@ -56,11 +56,11 @@ export function AttendRateChart({ rates }: { rates: { label: string; present: nu
   return (
     <div className={boxClass}>
       <h3 className={titleClass}>이번 주 출석률</h3>
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-1 gap-2 xl:grid-cols-2">
         {rates.map(({ label, present, total, rate }) => (
           <div key={label} className="text-center">
             <p className="text-gray-800 dark:text-white/90">{label}</p>
-            <ReactApexChart options={options} series={[rate]} type="radialBar" height={200} />
+            <ReactApexChart options={options} series={[rate]} type="radialBar" height={300} />
             <p className="text-sm text-gray-500 dark:text-gray-400">{present}/{total}명</p>
           </div>
         ))}
