@@ -36,19 +36,11 @@ describe("buildDashboard", () => {
     expect(buildDashboard(base, list, classes, []).newcomers).toBe(1);
   });
 
-  it("최근 8주의 출석 인원을 오래된 주부터 돌려준다", () => {
-    const { weeks } = buildDashboard(base, members, classes, records);
-    expect(weeks).toHaveLength(8);
-    expect(weeks[0].label).toBe("11/01");
-    expect(weeks.slice(-2)).toEqual([{ label: "12/13", count: 1 }, { label: "12/20", count: 2 }]);
-  });
-
-  it("주간 출석의 기준 주는 이번 주 출석과 같은 대상(등록일이 지난 학생)만 센다", () => {
+  it("이번 주 출석은 등록일이 지난 학생만 센다", () => {
     // 4는 선생님, 9는 학생 목록에 없는 ID, 5는 기준일 이후 등록
     const list = [...members, member(5, "2026-12-27")];
     const d = buildDashboard(base, list, classes, [record(base, [1, "Y"], [4, "Y"], [5, "Y"], [9, "Y"])]);
     expect(d.present).toBe(1);
-    expect(d.weeks.at(-1)?.count).toBe(d.present);
   });
 
   it("출석 인원은 고등학교와 중학교(예비중 포함)로 나누고 해당없음은 뺀다", () => {

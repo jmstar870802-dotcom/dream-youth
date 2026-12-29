@@ -109,3 +109,4 @@
 - 템플릿의 `components/calendar/Calendar.tsx`(`/calendar`)는 저장이 없는 예제라 고치지 않고 `components/event/EventCalendar.tsx`를 새로 만들었다.
 - 설계: `docs/superpowers/specs/2026-12-29-event-calendar-design.md`
 - 생일 표시: 2001년 이후 출생(2000년생까지 제외)한 사용 중인 회원. 암호가 생년월일이라 화면에는 월·일만 보낸다.
+- 첫 화면: 주간 출석 차트를 없애고 일~토 한 주 단위의 행사일정(왼쪽)·생일(오른쪽)을 둔다. 출석현황은 그 위에 남긴다.

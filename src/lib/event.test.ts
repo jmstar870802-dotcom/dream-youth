@@ -1,6 +1,6 @@
 // 행사일정 입력 검사와 달력 표시 변환 테스트
 import { describe, expect, it } from "vitest";
-import { addDays, birthdayEvents, listBirthdays, toCalendarEvent, validateEvent } from "@/lib/event";
+import { addDays, birthdayEvents, listBirthdays, toCalendarEvent, validateEvent, weekSchedule, weekStart } from "@/lib/event";
 
 const input = { title: "수련회", startDate: "2027-01-10", endDate: "2027-01-12", color: "primary" };
 
@@ -51,5 +51,23 @@ describe("생일", () => {
       ["birthday-1-2027", "2027-02-28", "🎂 가"],
       ["birthday-1-2028", "2028-02-29", "🎂 가"],
     ]);
+  });
+});
+
+describe("주간 일정", () => {
+  it("한 주는 일요일부터다", () => {
+    expect(weekStart("2026-12-29")).toBe("2026-12-27");
+    expect(weekStart("2026-12-27")).toBe("2026-12-27");
+    expect(weekStart("2027-01-02")).toBe("2026-12-27");
+  });
+
+  it("그 주에 걸친 일정과 그 주의 생일을 날짜순으로 고른다", () => {
+    const event = (id: number, startDate: string, endDate: string) => ({ id, title: `일정${id}`, startDate, endDate, color: "primary" });
+    const events = [event(1, "2026-12-20", "2026-12-27"), event(2, "2027-01-02", "2027-01-05"), event(3, "2027-01-03", "2027-01-03"), event(4, "2026-12-26", "2026-12-26")];
+    const birthdays = [{ id: 1, name: "나", monthDay: "01-01" }, { id: 2, name: "가", monthDay: "12-28" }, { id: 3, name: "다", monthDay: "01-03" }];
+    const week = weekSchedule("2026-12-27", events, birthdays);
+    expect(week.end).toBe("2027-01-02");
+    expect(week.events.map((e) => e.id)).toEqual([1, 2]);
+    expect(week.birthdays).toEqual([{ date: "2026-12-28", name: "가" }, { date: "2027-01-01", name: "나" }]);
   });
 });

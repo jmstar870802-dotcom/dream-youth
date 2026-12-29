@@ -6,10 +6,11 @@ import AttendSummary from "@/components/dashboard/AttendSummary";
 import { loadError } from "@/lib/api";
 import { authOptions } from "@/lib/auth";
 import { buildDashboard, DashboardData, lastSunday } from "@/lib/dashboard";
-import { monthsBefore } from "@/lib/newcomer";
+import { Birthday, EventItem, listBirthdays } from "@/lib/event";
 import { listAttendsBetween } from "@/server/attend";
 import { listClasses } from "@/server/class";
 import { getCode } from "@/server/code";
+import { listEvents } from "@/server/event";
 import { listMembers } from "@/server/member";
 
 export const metadata: Metadata = { title: "DREAM YOUTH" };
@@ -20,16 +21,21 @@ export default async function HomePage() {
 
   const base = lastSunday();
   let data: DashboardData = buildDashboard(base, [], [], []);
+  let events: EventItem[] = [];
+  let birthdays: Birthday[] = [];
   let error = "";
 
   try {
-    const [members, classes, records, schools] = await Promise.all([
+    const [members, classes, records, schools, eventList] = await Promise.all([
       listMembers(),
       listClasses(),
-      listAttendsBetween(monthsBefore(base, 2), base),
+      listAttendsBetween(base, base),
       getCode("A001").then((c) => c.codeDetail, () => []),
+      listEvents(),
     ]);
     data = buildDashboard(base, members, classes, records, schools);
+    events = eventList;
+    birthdays = listBirthdays(members);
   } catch (err) {
     error = loadError("통계를 불러오지 못했습니다.", err);
   }
@@ -41,7 +47,7 @@ export default async function HomePage() {
           {error}
         </p>
       )}
-      <AttendSummary data={data} />
+      <AttendSummary data={data} today={new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date())} events={events} birthdays={birthdays} />
     </div>
   );
 }

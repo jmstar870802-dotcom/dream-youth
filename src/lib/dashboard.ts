@@ -1,10 +1,8 @@
-// 첫 화면 대시보드의 통계(등록·출석·새친구, 주간 출석, 중·고 출석 인원)를 계산한다
+// 첫 화면 대시보드의 통계(등록·출석·새친구, 중·고 출석 인원)를 계산한다
 import { splitAttendance } from "@/lib/attend";
 import type { Member } from "@/lib/member";
-import { sundaysBetween } from "@/lib/newcomer";
 import type { AttendMaster, ClassInfo } from "@/types/types";
 
-const WEEKS = 8;
 const LEVELS = [["M", "중학교"], ["H", "고등학교"]] as const; // 학교 코드의 코드연결1. N은 예비중, Z와 그 밖의 값은 해당없음
 
 export interface GradeCount {
@@ -19,7 +17,6 @@ export interface DashboardData {
   present: number;
   newcomers: number;
   rates: { label: string; present: number; total: number; grades: GradeCount[] }[]; // 고등학교·중학교의 출석 인원과 학년별 인원
-  weeks: { label: string; count: number }[]; // 오래된 주부터
 }
 
 // 한국 시간 기준 오늘 또는 그 이전의 가장 최근 일요일(YYYY-MM-DD)
@@ -29,14 +26,10 @@ export function lastSunday(now: Date = new Date()) {
   return today.toISOString().slice(0, 10);
 }
 
-// records는 최근 8주의 출석부다. 새친구는 기준일과 같은 해에 등록한(기준일까지) 학생이다.
+// records는 출석부다. 새친구는 기준일과 같은 해에 등록한(기준일까지) 학생이다.
 export function buildDashboard(base: string, members: Member[], classes: ClassInfo[], records: AttendMaster[], schools: { cdSysDef: string; cdConn1: string | null }[] = []): DashboardData {
   const { present, absent } = splitAttendance(base, members, classes, records.filter((r) => r.attendDate === base));
   const registered = present.length + absent.length;
-  const first = new Date(`${base}T00:00:00Z`);
-  first.setUTCDate(first.getUTCDate() - 7 * (WEEKS - 1));
-  const sundays = sundaysBetween(first.toISOString().slice(0, 10), base).reverse();
-  const count = (date: string) => splitAttendance(date, members, classes, records.filter((r) => r.attendDate === date)).present.length;
 
   // 학년별 출석. 학교의 중·고 구분과 학년(1~3)으로 나누며, 예비중이 아닌 나머지(해당없음)는 세지 않는다.
   const memberOf = new Map(members.map((m) => [m.id, m]));
@@ -69,6 +62,5 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
     present: present.length,
     newcomers: members.filter((m) => m.mngrSe === "S" && m.useYn === "Y" && m.registrDate?.startsWith(base.slice(0, 4)) && m.registrDate.replaceAll("-", "") <= base.replaceAll("-", "")).length,
     rates,
-    weeks: sundays.map((d) => ({ label: d.slice(5).replace("-", "/"), count: count(d) })),
   };
 }

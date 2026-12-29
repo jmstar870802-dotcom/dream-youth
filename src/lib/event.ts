@@ -74,3 +74,20 @@ export const birthdayEvents = (birthdays: Birthday[], years: number[]) =>
       };
     }),
   );
+
+// 그 날짜가 속한 주의 일요일
+export const weekStart = (date: string) => addDays(date, -new Date(`${date}T00:00:00Z`).getUTCDay());
+
+// 일요일부터 토요일까지에 걸친 일정(시작일순)과 그 주의 생일(날짜, 이름순)
+export function weekSchedule(start: string, events: EventItem[], birthdays: Birthday[]) {
+  const end = addDays(start, 6);
+  const year = Number(start.slice(0, 4));
+  return {
+    end,
+    events: events.filter((e) => e.startDate <= end && e.endDate >= start),
+    birthdays: [year, year + 1]
+      .flatMap((y) => birthdays.map((b) => ({ date: birthdayEvents([b], [y])[0].start, name: b.name })))
+      .filter((b) => b.date >= start && b.date <= end)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, "ko")),
+  };
+}
