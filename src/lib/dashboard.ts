@@ -12,7 +12,7 @@ export interface DashboardData {
   registered: number;
   present: number;
   newcomers: number;
-  rate: number; // 출석률(%)
+  rates: { label: string; present: number; total: number; rate: number }[]; // 고등학교·중학교 출석률(%)
   weeks: { label: string; count: number }[]; // 오래된 주부터
   grades: { label: string; present: number; total: number }[]; // 학년별 출석
 }
@@ -51,12 +51,21 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
   }
   const grades = [...rows.values(), preMiddle, none].filter((g) => g.total > 0);
 
+  // 고등학교·중학교 출석률. 학년별 현황의 줄을 합치며, 예비중은 중학교에 넣고 해당없음은 뺀다.
+  const rates = ([["고등학교", "H"], ["중학교", "M"]] as const).map(([label, level]) => {
+    const list = [1, 2, 3].map((g) => rows.get(`${level}${g}`)!);
+    if (level === "M") list.push(preMiddle);
+    const sum = (key: "present" | "total") => list.reduce((n, r) => n + r[key], 0);
+    const total = sum("total");
+    return { label, present: sum("present"), total, rate: total ? Math.round((sum("present") / total) * 100) : 0 };
+  });
+
   return {
     date: base,
     registered,
     present: present.length,
     newcomers: members.filter((m) => m.mngrSe === "S" && m.useYn === "Y" && m.registrDate?.startsWith(base.slice(0, 4)) && m.registrDate.replaceAll("-", "") <= base.replaceAll("-", "")).length,
-    rate: registered ? Math.round((present.length / registered) * 100) : 0,
+    rates,
     grades,
     weeks: sundays.map((d) => ({ label: d.slice(5).replace("-", "/"), count: count(d) })),
   };

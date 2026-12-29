@@ -27,7 +27,7 @@ describe("buildDashboard", () => {
 
   it("기준 일요일의 등록·출석·새친구·출석률을 센다", () => {
     const d = buildDashboard(base, members, classes, records);
-    expect(d).toMatchObject({ date: base, registered: 3, present: 2, newcomers: 3, rate: 67 });
+    expect(d).toMatchObject({ date: base, registered: 3, present: 2, newcomers: 3 });
   });
 
   it("새친구는 기준일과 같은 해에 등록한 학생만 기준일까지 센다", () => {
@@ -64,7 +64,18 @@ describe("buildDashboard", () => {
     ]);
   });
 
+  it("출석률은 고등학교와 중학교(예비중 포함)로 나누고 해당없음은 뺀다", () => {
+    const schools = [{ cdSysDef: "001", cdConn1: "M" }, { cdSysDef: "017", cdConn1: "H" }, { cdSysDef: "900", cdConn1: "N" }];
+    const s = (id: number, school: string | null, grade: string | null) => member(id, "2026-01-01", { school, grade });
+    // 1·3은 출석, 2는 결석. 4(학교 없음)와 5(학년 오류)는 해당없음
+    const list = [s(1, "001", "1"), s(2, "017", "1"), s(3, "900", "0"), s(4, null, null), s(5, "017", "9")];
+    expect(buildDashboard(base, list, classes, records, schools).rates).toEqual([
+      { label: "고등학교", present: 0, total: 1, rate: 0 },
+      { label: "중학교", present: 2, total: 2, rate: 100 },
+    ]);
+  });
+
   it("학생이 없으면 출석률은 0이다", () => {
-    expect(buildDashboard(base, [], classes, []).rate).toBe(0);
+    expect(buildDashboard(base, [], classes, []).rates.map((r) => r.rate)).toEqual([0, 0]);
   });
 });
