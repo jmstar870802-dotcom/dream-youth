@@ -103,3 +103,8 @@
 - 로그인 성공·실패만 남긴다(사용자 확인). `authorize`에서 저장하며 저장 실패는 로그인에 영향을 주지 않는다.
 - `AccessLog`는 `dream-sheet-server`의 schema에 추가하고 `db push`로 반영했다(SQL은 `CREATE TABLE`과 색인 하나). 서버 저장소는 커밋하지 않았다.
 - 설계: `docs/superpowers/specs/2026-12-28-access-log-design.md`
+
+## 행사일정 캘린더
+- DB 저장, 관리자만 편집(사용자 승인). `EventSchedule` 반영 SQL은 `CREATE TABLE` 하나였다. 서버 저장소는 커밋하지 않았다.
+- 템플릿의 `components/calendar/Calendar.tsx`(`/calendar`)는 저장이 없는 예제라 고치지 않고 `components/event/EventCalendar.tsx`를 새로 만들었다.
+- 설계: `docs/superpowers/specs/2026-12-29-event-calendar-design.md`

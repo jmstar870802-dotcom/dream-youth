@@ -215,3 +215,16 @@ model AccessLog{
 
   @@index([loginDate])
 }
+
+// 행사일정. startDate·endDate는 YYYY-MM-DD이며 종료일 당일까지다.
+model EventSchedule{
+  id Int @id @default(autoincrement())
+  title String
+  startDate String
+  endDate String
+  color String
+  insertId String
+  insertDate String
+  updateId String?
+  updateDate String?
+}
