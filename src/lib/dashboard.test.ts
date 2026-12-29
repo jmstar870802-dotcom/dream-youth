@@ -51,19 +51,6 @@ describe("buildDashboard", () => {
     expect(d.weeks.at(-1)?.count).toBe(d.present);
   });
 
-  it("학교 코드의 M/H로 중·고 학년을 나누고, 예비중(N)과 해당없음(Z)을 따로 센다", () => {
-    const schools = [{ cdSysDef: "001", cdConn1: "M" }, { cdSysDef: "017", cdConn1: "H" }, { cdSysDef: "900", cdConn1: "N" }, { cdSysDef: "999", cdConn1: "Z" }];
-    const s = (id: number, school: string | null, grade: string | null) => member(id, "2026-01-01", { school, grade });
-    const list = [s(1, "001", "1"), s(2, "017", "1"), s(3, "900", "0"), s(4, "999", "2"), s(5, "001", "9"), s(6, null, null), s(7, "001", "1")];
-    const { grades } = buildDashboard(base, list, classes, records, schools);
-    expect(grades).toEqual([
-      { label: "중학교 1학년", present: 1, total: 2 },
-      { label: "고등학교 1학년", present: 0, total: 1 },
-      { label: "예비중", present: 1, total: 1 },
-      { label: "해당없음", present: 0, total: 3 },
-    ]);
-  });
-
   it("출석률은 고등학교와 중학교(예비중 포함)로 나누고 해당없음은 뺀다", () => {
     const schools = [{ cdSysDef: "001", cdConn1: "M" }, { cdSysDef: "017", cdConn1: "H" }, { cdSysDef: "900", cdConn1: "N" }];
     const s = (id: number, school: string | null, grade: string | null) => member(id, "2026-01-01", { school, grade });
