@@ -16,11 +16,12 @@ interface PointFormModalProps {
   today: string;
   row?: PointRow; // 없으면 신규 등록
   onClose: () => void;
+  onDelete?: () => void; // 수정 팝업에서만 삭제 버튼을 보여준다.
 }
 
 const selectClass = "h-11 w-full rounded-lg border border-gray-300 bg-transparent px-4 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90";
 
-export default function PointFormModal({ students, kinds, today, row, onClose }: PointFormModalProps) {
+export default function PointFormModal({ students, kinds, today, row, onClose, onDelete }: PointFormModalProps) {
   const [userId, setUserId] = useState(row ? String(row.userId) : "");
   const [pointDate, setPointDate] = useState(row?.pointDate ?? today);
   const [pointSe, setPointSe] = useState(row?.pointSe ?? "");
@@ -71,6 +72,9 @@ export default function PointFormModal({ students, kinds, today, row, onClose }:
         </div>
         {error && <p className="text-sm text-error-500">{error}</p>}
         <div className="flex justify-end gap-2">
+          {onDelete && (
+            <button type="button" className="mr-auto rounded-lg bg-error-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-error-600" onClick={onDelete}>삭제</button>
+          )}
           <Button size="sm" variant="outline" buttonType="button" onClick={onClose}>취소</Button>
           <Button size="sm" buttonType="submit" disabled={isPending}>저장</Button>
         </div>

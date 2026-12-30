@@ -1,6 +1,6 @@
 // 포인트관리 화면. 조회조건, 목록, 등록·수정·삭제를 관리한다.
 "use client";
-import React, { useState, useTransition } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { deletePointAction } from "@/action/point.action";
 import Input from "@/components/form/input/InputField";
@@ -33,8 +33,6 @@ export default function PointManager({ filter, today, rows, classes, students, k
   const router = useRouter();
   const [form, setForm] = useState(filter);
   const [editing, setEditing] = useState<PointRow | "new" | null>(null);
-  const [error, setError] = useState("");
-  const [isPending, startTransition] = useTransition();
   const total = rows.reduce((sum, r) => sum + r.point, 0);
   const change = (patch: Partial<typeof filter>) => setForm((prev) => ({ ...prev, ...patch }));
 
@@ -44,19 +42,15 @@ export default function PointManager({ filter, today, rows, classes, students, k
     router.refresh(); // 조건이 같아도 다시 조회한다.
   };
 
-  const remove = (row: PointRow) => {
+  const remove = async (row: PointRow) => {
     if (!window.confirm(`${row.name} 학생의 ${row.pointDate} ${row.kind} 포인트를 삭제할까요?`)) return;
-    startTransition(async () => {
-      const result = await deletePointAction(row.id);
-      setError(result.error);
-    });
+    const result = await deletePointAction(row.id);
+    if (!result.status) window.alert(result.error);
+    else setEditing(null);
   };
 
-  const actions = (row: PointRow) => (
-    <div className="flex justify-center gap-1">
-      <button type="button" className={`${actionClass} bg-brand-500 hover:bg-brand-600`} onClick={() => setEditing(row)}>수정</button>
-      <button type="button" className={`${actionClass} bg-error-500 hover:bg-error-600`} onClick={() => remove(row)} disabled={isPending}>삭제</button>
-    </div>
+  const editButton = (row: PointRow) => (
+    <button type="button" className={`${actionClass} bg-brand-500 hover:bg-brand-600`} onClick={() => setEditing(row)}>수정</button>
   );
 
   return (
@@ -98,13 +92,12 @@ export default function PointManager({ filter, today, rows, classes, students, k
           </p>
           <Button size="sm" buttonType="button" onClick={() => setEditing("new")} disabled={students.length === 0}>포인트 등록</Button>
         </div>
-        {error && <p className="mb-3 text-sm text-error-500">{error}</p>}
 
         <div className="hidden max-h-[60svh] overflow-auto rounded-xl border border-gray-200 md:block dark:border-gray-800">
           <Table>
             <TableHeader className="sticky top-0">
               <TableRow>
-                {["일자", "성명", "반", "학년", "학교", "구분", "포인트", "관리"].map((title) => (
+                {["관리", "일자", "성명", "반", "학년", "학교", "구분", "포인트"].map((title) => (
                   <TableCell key={title} isHeader className={headClass}>{title}</TableCell>
                 ))}
               </TableRow>
@@ -112,6 +105,7 @@ export default function PointManager({ filter, today, rows, classes, students, k
             <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
               {rows.map((r) => (
                 <TableRow key={r.id}>
+                  <TableCell className={cellClass}>{editButton(r)}</TableCell>
                   <TableCell className={cellClass}>{r.pointDate}</TableCell>
                   <TableCell className={`${cellClass} font-bold`}>{r.name}</TableCell>
                   <TableCell className={cellClass}>{r.className}</TableCell>
@@ -119,7 +113,6 @@ export default function PointManager({ filter, today, rows, classes, students, k
                   <TableCell className={cellClass}>{r.school}</TableCell>
                   <TableCell className={cellClass}>{r.kind}</TableCell>
                   <TableCell className={cellClass}><b className={pointColor(r.point)}>{signed(r.point)}</b></TableCell>
-                  <TableCell className={cellClass}>{actions(r)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -135,9 +128,9 @@ export default function PointManager({ filter, today, rows, classes, students, k
                 <b className={`text-lg ${pointColor(r.point)}`}>{signed(r.point)}</b>
               </div>
               <p className="text-gray-500 dark:text-gray-400">{[r.className, r.grade, r.school].filter(Boolean).join(" · ")}</p>
-              <div className="mt-2 flex items-center justify-between gap-2 text-gray-700 dark:text-gray-300">
+              <div className="mt-2 flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                {editButton(r)}
                 <span>{r.pointDate} · {r.kind}</span>
-                {actions(r)}
               </div>
             </li>
           ))}
@@ -152,6 +145,7 @@ export default function PointManager({ filter, today, rows, classes, students, k
           kinds={kinds}
           today={today}
           row={editing === "new" ? undefined : editing}
+          onDelete={editing === "new" ? undefined : () => remove(editing)}
           onClose={() => setEditing(null)}
         />
       )}
