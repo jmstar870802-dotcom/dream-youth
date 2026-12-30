@@ -25,16 +25,18 @@ export default async function NewcomerPage({ searchParams }: { searchParams: Pro
 
   const params = await searchParams;
   const now = today();
-  let range = yearRange(params.year, now, []);
+  const range = yearRange(params.year, now);
   let table: { dates: string[]; rows: NewcomerRow[] } = { dates: [], rows: [] };
   let options: { school: Option[]; class: Option[] } = { school: [], class: [] };
   let error = "";
 
   try {
-    const [members, classes, schools] = await Promise.all([listMembers(), listClasses(), getCode(SCHOOL_CODE)]);
-    // 연도 목록이 학생의 등록일에서 나오므로 학생을 먼저 읽고 출석을 조회한다.
-    range = yearRange(params.year, now, members);
-    const records = await listAttendsBetween(range.from, range.to);
+    const [members, classes, schools, records] = await Promise.all([
+      listMembers(),
+      listClasses(),
+      getCode(SCHOOL_CODE),
+      listAttendsBetween(range.from, range.to),
+    ]);
     table = buildNewcomers(range.to, members, classes, records, range.from, now);
     options = {
       school: schools.codeDetail.map((d) => ({ value: d.cdSysDef, label: d.nmSysDef })),

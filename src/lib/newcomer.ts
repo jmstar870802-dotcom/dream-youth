@@ -29,19 +29,14 @@ export function sundaysBetween(from: string, to: string) {
   return result;
 }
 
+const FIRST_YEAR = 2026;
+const YEARS = Array.from({ length: 6 }, (_, i) => FIRST_YEAR + i);
+
 // 주소의 ?year= 값으로 조회 기간을 정한다. 목록에 없는 값은 올해이고, 올해는 오늘까지다.
-// 목록은 올해 앞뒤 10년이며, 그 밖에 등록한 학생이 있으면 그 해까지 늘린다.
-export function yearRange(param: string | undefined, today: string, members: Member[]) {
+export function yearRange(param: string | undefined, today: string) {
   const current = Number(today.slice(0, 4));
-  const registered = members
-    .filter((m) => m.mngrSe === "S" && m.registrDate)
-    .map((m) => Number(m.registrDate!.slice(0, 4)))
-    .filter((y) => y > 0);
-  const first = Math.min(current - 10, ...registered);
-  const last = Math.max(current + 10, ...registered);
-  const years = Array.from({ length: last - first + 1 }, (_, i) => last - i);
-  const year = years.includes(Number(param)) ? Number(param) : current;
-  return { year, years, from: `${year}-01-01`, to: year === current ? today : `${year}-12-31` };
+  const year = YEARS.includes(Number(param)) ? Number(param) : current;
+  return { year, years: YEARS, from: `${year}-01-01`, to: year === current ? today : `${year}-12-31` };
 }
 
 // start~base에 등록한 학생이 대상이다. 출석표는 오늘(today)이 지난 일요일까지만 만든다.

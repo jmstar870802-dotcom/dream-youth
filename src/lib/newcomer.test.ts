@@ -21,26 +21,17 @@ describe("sundaysBetween", () => {
 });
 
 describe("yearRange", () => {
-  const members = [member(1, "20240310"), member(2, "2026-05-01"), member(3, null), member(4, "2020-01-01", { mngrSe: "T" })];
-
-  it("기본은 올해이며 오늘까지이고, 연도 목록은 올해 앞뒤 10년이다", () => {
-    const result = yearRange(undefined, "2026-12-28", members);
-    expect(result).toMatchObject({ year: 2026, from: "2026-01-01", to: "2026-12-28" });
-    expect([result.years[0], result.years.at(-1), result.years.length]).toEqual([2036, 2016, 21]);
+  it("기본은 올해이며 오늘까지이고, 연도 목록은 2026년부터 2031년까지다", () => {
+    expect(yearRange(undefined, "2026-12-28")).toEqual({ year: 2026, years: [2026, 2027, 2028, 2029, 2030, 2031], from: "2026-01-01", to: "2026-12-28" });
   });
 
   it("다른 해는 12월 31일까지다", () => {
-    expect(yearRange("2024", "2026-12-28", members)).toMatchObject({ year: 2024, from: "2024-01-01", to: "2024-12-31" });
-    expect(yearRange("2027", "2026-12-28", members)).toMatchObject({ year: 2027, to: "2027-12-31" });
-  });
-
-  it("10년 밖의 등록 연도가 있으면 목록을 늘린다", () => {
-    const { years } = yearRange(undefined, "2026-12-28", [member(1, "2010-01-01"), member(2, "2040-01-01")]);
-    expect([years[0], years.at(-1)]).toEqual([2040, 2010]);
+    expect(yearRange("2031", "2026-12-28")).toMatchObject({ year: 2031, from: "2031-01-01", to: "2031-12-31" });
+    expect(yearRange("2026", "2027-03-01")).toMatchObject({ year: 2026, to: "2026-12-31" });
   });
 
   it("목록에 없는 값은 올해로 본다", () => {
-    for (const value of ["abc", "2037", "2015", ""]) expect(yearRange(value, "2026-12-28", members).year).toBe(2026);
+    for (const value of ["abc", "2025", "2032", ""]) expect(yearRange(value, "2026-12-28").year).toBe(2026);
   });
 });
 
