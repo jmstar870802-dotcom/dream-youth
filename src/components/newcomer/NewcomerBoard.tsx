@@ -30,13 +30,13 @@ export default function NewcomerBoard({ year, years, dates, rows, options }: New
 
   return (
     <div className="space-y-4">
-      <div className="w-40">
-        <Label htmlFor="year">기준년</Label>
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
+        <label htmlFor="year" className="text-sm font-medium text-gray-700 dark:text-gray-400">기준년</label>
         <select
           id="year"
           value={year}
           onChange={(e) => router.push(`/newcomer?year=${e.target.value}`, { scroll: false })}
-          className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+          className="h-11 w-48 rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
         >
           {years.map((y) => (
             <option key={y} value={y}>{y}년</option>
