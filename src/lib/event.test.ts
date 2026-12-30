@@ -1,6 +1,6 @@
 // 행사일정 입력 검사와 달력 표시 변환 테스트
 import { describe, expect, it } from "vitest";
-import { addDays, birthdayEvents, listBirthdays, toCalendarEvent, validateEvent, weekSchedule, weekStart } from "@/lib/event";
+import { addDays, birthdayEvents, listBirthdays, toCalendarEvent, validateEvent, addMonths, monthSchedule } from "@/lib/event";
 
 const input = { title: "수련회", startDate: "2027-01-10", endDate: "2027-01-12", color: "primary" };
 
@@ -54,20 +54,28 @@ describe("생일", () => {
   });
 });
 
-describe("주간 일정", () => {
-  it("한 주는 일요일부터다", () => {
-    expect(weekStart("2026-12-29")).toBe("2026-12-27");
-    expect(weekStart("2026-12-27")).toBe("2026-12-27");
-    expect(weekStart("2027-01-02")).toBe("2026-12-27");
+describe("월간 일정", () => {
+  const event = (id: number, startDate: string, endDate = startDate) => ({ id, title: `일정${id}`, startDate, endDate, color: "primary" });
+
+  it("달을 앞뒤로 넘기면 해도 넘어간다", () => {
+    expect(addMonths("2026-12", 1)).toBe("2027-01");
+    expect(addMonths("2027-01", -1)).toBe("2026-12");
   });
 
-  it("일요일부터 토요일까지 날짜마다 그날의 일정과 생일을 모두 담는다", () => {
-    const event = (id: number, startDate: string, endDate: string) => ({ id, title: `일정${id}`, startDate, endDate, color: "primary" });
-    const events = [event(1, "2026-12-20", "2026-12-28"), event(2, "2026-12-28", "2026-12-28"), event(3, "2027-01-03", "2027-01-03")];
-    const birthdays = [{ id: 1, name: "나", monthDay: "01-01" }, { id: 2, name: "다", monthDay: "12-28" }, { id: 3, name: "가", monthDay: "12-28" }];
-    const days = weekSchedule("2026-12-27", events, birthdays);
-    expect(days.map((d) => d.date)).toEqual(["2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]);
-    expect(days.map((d) => d.events.map((e) => e.id))).toEqual([[1], [1, 2], [], [], [], [], []]);
-    expect(days.map((d) => d.birthdays)).toEqual([[], ["가", "다"], [], [], [], ["나"], []]);
+  it("그 달에 걸친 일정을 기간이 같은 것끼리 날짜순으로 묶는다", () => {
+    const events = [event(1, "2027-01-10"), event(2, "2027-01-03"), event(3, "2026-12-30", "2027-01-02"), event(4, "2027-01-03"), event(5, "2027-02-01"), event(6, "2026-12-31")];
+    expect(monthSchedule("2027-01", events, []).events.map((g) => [g.date, g.label, g.items.map((e) => e.id)])).toEqual([
+      ["2026-12-30", "12/30~1/2", [3]],
+      ["2027-01-03", "1/3", [2, 4]],
+      ["2027-01-10", "1/10", [1]],
+    ]);
+  });
+
+  it("그 달 생일을 날짜별로 묶어 가나다순으로 담고, 2월 29일은 평년에 28일로 보인다", () => {
+    const birthdays = [{ id: 1, name: "나", monthDay: "02-28" }, { id: 2, name: "다", monthDay: "02-01" }, { id: 3, name: "가", monthDay: "02-29" }, { id: 4, name: "라", monthDay: "03-01" }];
+    expect(monthSchedule("2027-02", [], birthdays).birthdays).toEqual([
+      { date: "2027-02-01", label: "2/1", items: ["다"] },
+      { date: "2027-02-28", label: "2/28", items: ["가", "나"] },
+    ]);
   });
 });

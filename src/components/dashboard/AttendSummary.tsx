@@ -3,7 +3,7 @@ import { LucideIcon, UserCheck, UserPlus } from "lucide-react";
 import type { DashboardData } from "@/lib/dashboard";
 import type { Birthday, EventItem } from "@/lib/event";
 import { AttendRateChart } from "./AttendCharts";
-import WeekSchedule from "./WeekSchedule";
+import MonthSchedule from "./MonthSchedule";
 
 export default function AttendSummary({ data, today, events, birthdays }: { data: DashboardData; today: string; events: EventItem[]; birthdays: Birthday[] }) {
   const stats: { label: string; value: string; icon: LucideIcon; color: string }[] = [
@@ -27,7 +27,7 @@ export default function AttendSummary({ data, today, events, birthdays }: { data
         ))}
       </div>
       <div className="col-span-12 md:col-span-6">
-        <WeekSchedule today={today} events={events} birthdays={birthdays} />
+        <MonthSchedule today={today} events={events} birthdays={birthdays} />
       </div>
       <div className="col-span-12 md:col-span-6">
         <AttendRateChart rates={data.rates} />
