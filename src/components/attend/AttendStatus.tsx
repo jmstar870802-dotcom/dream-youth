@@ -19,14 +19,15 @@ function StatusList({ title, rows, className }: { title: string; rows: StatusRow
         <Table>
           <TableHeader className="sticky top-0">
             <TableRow>
-              {["반", "학생명", "선생님", "비고"].map((label) => (
+              {["번호", "반", "학생명", "선생님", "비고"].map((label) => (
                 <TableCell key={label} isHeader className={headClass}>{label}</TableCell>
               ))}
             </TableRow>
           </TableHeader>
           <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-            {rows.map((r) => (
+            {rows.map((r, i) => (
               <TableRow key={r.memberId}>
+                <TableCell className={cellClass}>{i + 1}</TableCell>
                 <TableCell className={cellClass}>{r.className}</TableCell>
                 <TableCell className={`${cellClass} whitespace-nowrap font-medium`}>{r.name}</TableCell>
                 <TableCell className={cellClass}>{r.teachers}</TableCell>
