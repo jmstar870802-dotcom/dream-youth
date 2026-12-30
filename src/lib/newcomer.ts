@@ -30,21 +30,23 @@ export function sundaysBetween(from: string, to: string) {
 }
 
 // 주소의 ?year= 값으로 조회 기간을 정한다. 목록에 없는 값은 올해이고, 올해는 오늘까지다.
+// 목록은 올해 앞뒤 10년이며, 그 밖에 등록한 학생이 있으면 그 해까지 늘린다.
 export function yearRange(param: string | undefined, today: string, members: Member[]) {
   const current = Number(today.slice(0, 4));
   const registered = members
     .filter((m) => m.mngrSe === "S" && m.registrDate)
     .map((m) => Number(m.registrDate!.slice(0, 4)))
-    .filter((y) => y > 0 && y <= current);
-  const first = Math.min(current, ...registered);
-  const years = Array.from({ length: current - first + 1 }, (_, i) => current - i);
+    .filter((y) => y > 0);
+  const first = Math.min(current - 10, ...registered);
+  const last = Math.max(current + 10, ...registered);
+  const years = Array.from({ length: last - first + 1 }, (_, i) => last - i);
   const year = years.includes(Number(param)) ? Number(param) : current;
   return { year, years, from: `${year}-01-01`, to: year === current ? today : `${year}-12-31` };
 }
 
-// start~base에 등록한 학생이 대상이다.
-export function buildNewcomers(base: string, members: Member[], classes: ClassInfo[], records: AttendMaster[], start: string) {
-  const dates = sundaysBetween(start, base);
+// start~base에 등록한 학생이 대상이다. 출석표는 오늘(today)이 지난 일요일까지만 만든다.
+export function buildNewcomers(base: string, members: Member[], classes: ClassInfo[], records: AttendMaster[], start: string, today = base) {
+  const dates = sundaysBetween(start, base < today ? base : today);
   // 날짜별로 학생의 출석 여부를 모은다. 같은 날 기록이 둘 이상이면 출석을 우선한다.
   const attend = new Map<string, "Y" | "N">();
   for (const r of records) {

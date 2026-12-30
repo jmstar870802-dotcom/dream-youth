@@ -35,7 +35,7 @@ export default async function NewcomerPage({ searchParams }: { searchParams: Pro
     // 연도 목록이 학생의 등록일에서 나오므로 학생을 먼저 읽고 출석을 조회한다.
     range = yearRange(params.year, now, members);
     const records = await listAttendsBetween(range.from, range.to);
-    table = buildNewcomers(range.to, members, classes, records, range.from);
+    table = buildNewcomers(range.to, members, classes, records, range.from, now);
     options = {
       school: schools.codeDetail.map((d) => ({ value: d.cdSysDef, label: d.nmSysDef })),
       class: classes.map((c) => ({ value: c.classId, label: c.className })),
