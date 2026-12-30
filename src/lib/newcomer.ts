@@ -2,16 +2,15 @@
 import type { Member } from "@/lib/member";
 import type { AttendMaster, ClassInfo } from "@/types/types";
 
-export type CellState = "present" | "absent" | "none" | "before";
-
 export interface NewcomerRow {
+  no: number; // insertDate가 빠른 순 일련번호
   memberId: number;
   name: string;
   school: string | null;
   classId: string | null;
   className: string;
   registrDate: string;
-  cells: CellState[]; // dates와 같은 순서
+  attendDates: string[]; // 출석한 일요일, 최근 순
   attended: number;
   total: number; // 등록 후 일요일 수
   warn: boolean; // 최근 두 주를 모두 출석하지 않음
@@ -54,28 +53,28 @@ export function buildNewcomers(base: string, members: Member[], classes: ClassIn
   }
 
   const rows: NewcomerRow[] = [];
-  for (const m of members) {
+  // insertDate가 없는 학생은 뒤로 보낸다.
+  const ordered = [...members].sort(
+    (a, b) => Number(!a.insertDate) - Number(!b.insertDate) || (a.insertDate ?? "").localeCompare(b.insertDate ?? "") || a.id - b.id,
+  );
+  for (const m of ordered) {
     const reg = m.registrDate;
     if (m.mngrSe !== "S" || m.useYn !== "Y" || !reg || digits(reg) < digits(start) || digits(reg) > digits(base)) continue;
-    const cells = dates.map<CellState>((date) => {
-      if (digits(date) < digits(reg)) return "before";
-      const yn = attend.get(`${date}|${m.id}`);
-      return yn === "Y" ? "present" : yn === "N" ? "absent" : "none";
-    });
-    const registered = cells.filter((c) => c !== "before").length;
+    const registered = dates.filter((date) => digits(date) >= digits(reg));
+    const attendDates = registered.filter((date) => attend.get(`${date}|${m.id}`) === "Y");
     rows.push({
+      no: rows.length + 1,
       memberId: m.id,
       name: m.userName,
       school: m.school,
       classId: m.class,
       className: classes.find((c) => c.classId === m.class)?.className ?? "",
       registrDate: reg,
-      cells,
-      attended: cells.filter((c) => c === "present").length,
-      total: registered,
-      warn: registered >= 2 && cells[0] !== "present" && cells[1] !== "present",
+      attendDates,
+      attended: attendDates.length,
+      total: registered.length,
+      warn: registered.length >= 2 && !attendDates.includes(registered[0]) && !attendDates.includes(registered[1]),
     });
   }
-  rows.sort((a, b) => a.className.localeCompare(b.className, "ko") || a.name.localeCompare(b.name, "ko"));
   return { dates, rows };
 }

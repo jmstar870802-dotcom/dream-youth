@@ -43,23 +43,23 @@ describe("buildNewcomers", () => {
     expect(rows.map((r) => r.memberId).sort()).toEqual([1, 7]);
   });
 
-  it("등록 전 칸은 before, 기록이 없으면 none, 출석 횟수와 등록 후 일요일 수를 센다", () => {
+  it("출석한 날짜만 최근 순으로 담고, 출석 횟수와 등록 후 일요일 수를 센다", () => {
     const { dates, rows } = buildNewcomers(base, [member(1, "2026-12-10")], classes, records);
     expect(dates[0]).toBe("2026-12-20");
     expect(dates).toHaveLength(27);
-    expect(rows[0].cells.slice(0, 3)).toEqual(["present", "absent", "before"]);
+    expect(rows[0].attendDates).toEqual(["2026-12-20"]);
     expect(rows[0]).toMatchObject({ attended: 1, total: 2, className: "1반" });
   });
 
   it("등록일에 -가 없어도 같은 결과로 비교한다", () => {
     const { rows } = buildNewcomers(base, [member(1, "20261210"), member(2, "20260620"), member(3, "20270101")], classes, records);
     expect(rows.map((r) => r.memberId)).toEqual([1]);
-    expect(rows[0].cells.slice(0, 3)).toEqual(["present", "absent", "before"]);
+    expect(rows[0].attendDates).toEqual(["2026-12-20"]);
   });
 
-  it("기록이 전혀 없어도 행이 나오고 등록 후 칸은 모두 none이다", () => {
+  it("기록이 전혀 없어도 행이 나온다", () => {
     const { rows } = buildNewcomers(base, [member(9, "2026-12-01")], classes, []);
-    expect(rows[0].cells.slice(0, 3)).toEqual(["none", "none", "none"]);
+    expect(rows[0].attendDates).toEqual([]);
     expect(rows[0].attended).toBe(0);
   });
 
@@ -67,5 +67,16 @@ describe("buildNewcomers", () => {
     const { rows } = buildNewcomers(base, [member(2, "2026-12-01"), member(1, "2026-12-01"), member(3, "2026-12-18")], classes, records);
     const warn = Object.fromEntries(rows.map((r) => [r.memberId, r.warn]));
     expect(warn).toEqual({ 1: false, 2: true, 3: false });
+  });
+
+  it("insertDate가 빠른 순으로 일련번호를 매기고 없는 학생은 뒤에 둔다", () => {
+    const at = (id: number, insertDate: string | null) => member(id, "2026-12-01", { insertDate });
+    const { rows } = buildNewcomers(
+      base,
+      [at(1, "2026-12-03T00:00:00.000Z"), at(2, null), at(3, "2026-12-02T00:00:00.000Z")],
+      classes,
+      [],
+    );
+    expect(rows.map((r) => [r.no, r.memberId])).toEqual([[1, 3], [2, 1], [3, 2]]);
   });
 });

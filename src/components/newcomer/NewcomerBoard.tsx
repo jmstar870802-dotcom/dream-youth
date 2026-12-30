@@ -8,7 +8,7 @@ import Label from "@/components/form/Label";
 import SearchSelect from "@/components/member/SearchSelect";
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { filterStudents, formatDateText, Option } from "@/lib/member";
-import { CellState, NewcomerRow } from "@/lib/newcomer";
+import { NewcomerRow } from "@/lib/newcomer";
 
 interface NewcomerBoardProps {
   date: string;
@@ -17,17 +17,10 @@ interface NewcomerBoardProps {
   options: { school: Option[]; class: Option[] };
 }
 
-const headClass = "whitespace-nowrap bg-gray-200 px-2 py-3 text-center text-theme-sm font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400";
-const cellClass = "whitespace-nowrap px-2 py-2 text-center text-theme-sm text-gray-700 dark:text-gray-300";
+const headClass = "whitespace-nowrap border border-gray-300 bg-gray-200 px-2 py-3 text-center text-theme-sm font-medium text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400";
+const cellClass = "whitespace-nowrap border border-gray-200 px-2 py-2 text-center text-theme-sm text-gray-700 dark:border-gray-800 dark:text-gray-300";
 // 고정 열이 가려지지 않도록 배경을 준다.
 const stickyClass = "sticky left-0 z-10 bg-white dark:bg-gray-900";
-
-const CELLS: Record<CellState, { label: string; box: string }> = {
-  present: { label: "출석", box: "bg-success-500 text-white" },
-  absent: { label: "결석", box: "bg-error-500 text-white" },
-  none: { label: "기록 없음", box: "bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400" },
-  before: { label: "등록 전", box: "" },
-};
 
 export default function NewcomerBoard({ date, dates, rows, options }: NewcomerBoardProps) {
   const router = useRouter();
@@ -56,30 +49,24 @@ export default function NewcomerBoard({ date, dates, rows, options }: NewcomerBo
             <Input id="searchName" value={search.name} onChange={(e) => change({ name: e.target.value })} />
           </div>
         </div>
-        <ul className="mb-3 flex flex-wrap gap-3 text-xs text-gray-600 dark:text-gray-400">
-          {(["present", "absent", "none"] as const).map((state) => (
-            <li key={state} className="flex items-center gap-1">
-              <span className={`inline-block h-3 w-3 rounded-sm ${CELLS[state].box}`} />
-              {CELLS[state].label}
-            </li>
-          ))}
-        </ul>
         <div className="max-h-[65svh] overflow-auto rounded-xl border border-gray-200 dark:border-gray-800">
           <Table>
             <TableHeader className="sticky top-0 z-20">
               <TableRow>
+                <TableCell isHeader className={headClass}>번호</TableCell>
                 <TableCell isHeader className={`${headClass} ${stickyClass} !bg-gray-200 dark:!bg-gray-800`}>학생명</TableCell>
                 <TableCell isHeader className={headClass}>반</TableCell>
                 <TableCell isHeader className={headClass}>등록일</TableCell>
                 <TableCell isHeader className={headClass}>출석</TableCell>
-                {dates.map((d) => (
-                  <TableCell key={d} isHeader className={headClass}>{d.slice(5).replace("-", "/")}</TableCell>
+                {dates.map((d, i) => (
+                  <TableCell key={d} isHeader className={headClass}>{i + 1}</TableCell>
                 ))}
               </TableRow>
             </TableHeader>
             <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
               {shown.map((r) => (
                 <TableRow key={r.memberId}>
+                  <TableCell className={cellClass}>{r.no}</TableCell>
                   <TableCell className={`${cellClass} ${stickyClass} font-medium`}>
                     {r.name}
                     {r.warn && <span className="ml-1 rounded bg-error-50 px-1 text-xs text-error-600 dark:bg-error-500/15">연속 결석</span>}
@@ -87,12 +74,8 @@ export default function NewcomerBoard({ date, dates, rows, options }: NewcomerBo
                   <TableCell className={cellClass}>{r.className}</TableCell>
                   <TableCell className={cellClass}>{/^\d{8}$/.test(r.registrDate) ? formatDateText(r.registrDate) : r.registrDate}</TableCell>
                   <TableCell className={cellClass}>{r.attended}/{r.total}</TableCell>
-                  {r.cells.map((state, i) => (
-                    <TableCell key={dates[i]} className={cellClass}>
-                      {state !== "before" && (
-                        <span title={`${dates[i]} ${CELLS[state].label}`} className={`inline-block h-6 w-9 rounded ${CELLS[state].box}`} />
-                      )}
-                    </TableCell>
+                  {dates.map((d, i) => (
+                    <TableCell key={d} className={cellClass}>{r.attendDates[i]?.slice(5).replace("-", "/")}</TableCell>
                   ))}
                 </TableRow>
               ))}
