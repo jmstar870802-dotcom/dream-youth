@@ -75,12 +75,8 @@ export const birthdayEvents = (birthdays: Birthday[], years: number[]) =>
     }),
   );
 
-// "2026-12" 에서 n달 뒤
-export function addMonths(month: string, n: number) {
-  const d = new Date(`${month}-01T00:00:00Z`);
-  d.setUTCMonth(d.getUTCMonth() + n);
-  return d.toISOString().slice(0, 7);
-}
+// 그 날짜가 속한 주의 일요일
+export const weekStart = (date: string) => addDays(date, -new Date(`${date}T00:00:00Z`).getUTCDay());
 
 // "2027-01-03" → "1/3"
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
@@ -95,12 +91,14 @@ function groupBy<T>(entries: { date: string; label: string; item: T }[]) {
   return groups;
 }
 
-// 그 달의 행사일정(기간별)과 생일 이름(날짜별, 가나다순)
-export function monthSchedule(month: string, events: EventItem[], birthdays: Birthday[]) {
+// start부터 14일 동안의 행사일정(기간별)과 생일 이름(날짜별, 가나다순)
+export function twoWeekSchedule(start: string, events: EventItem[], birthdays: Birthday[]) {
+  const end = addDays(start, 13);
+  const year = Number(start.slice(0, 4));
   return {
     events: groupBy(
       events
-        .filter((e) => e.startDate.slice(0, 7) <= month && e.endDate.slice(0, 7) >= month)
+        .filter((e) => e.startDate <= end && e.endDate >= start)
         .map((e) => ({
           date: e.startDate,
           label: e.startDate === e.endDate ? shortDate(e.startDate) : `${shortDate(e.startDate)}~${shortDate(e.endDate)}`,
@@ -108,8 +106,8 @@ export function monthSchedule(month: string, events: EventItem[], birthdays: Bir
         })),
     ),
     birthdays: groupBy(
-      birthdayEvents(birthdays, [Number(month.slice(0, 4))])
-        .filter((b) => b.start.startsWith(month))
+      birthdayEvents(birthdays, [year, year + 1])
+        .filter((b) => b.start >= start && b.start <= end)
         .map((b) => ({ date: b.start, label: shortDate(b.start), item: b.title.replace("🎂 ", "") }))
         .sort((a, b) => a.item.localeCompare(b.item, "ko")),
     ),

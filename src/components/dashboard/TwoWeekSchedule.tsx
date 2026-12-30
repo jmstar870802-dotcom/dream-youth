@@ -1,8 +1,8 @@
-// 첫 화면의 월간 일정. 그 달의 행사일정(왼쪽)과 생일자(오른쪽)를 날짜별로 보여 주고 한 달씩 넘긴다.
+// 첫 화면의 2주 일정. 일요일부터 14일간의 행사일정(왼쪽)과 생일자(오른쪽)를 날짜별로 보여 주고 2주씩 넘긴다.
 "use client";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ReactNode, useState } from "react";
-import { addMonths, Birthday, EventItem, monthSchedule } from "@/lib/event";
+import { addDays, Birthday, EventItem, twoWeekSchedule, weekStart } from "@/lib/event";
 
 const boxClass = "rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-white/[0.03] sm:p-4";
 const navClass = "flex size-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 dark:border-gray-800 dark:text-gray-400 dark:hover:bg-gray-900";
@@ -28,25 +28,25 @@ function Box({ title, groups, today }: { title: string; groups: { date: string; 
   );
 }
 
-export default function MonthSchedule({ today, events, birthdays }: { today: string; events: EventItem[]; birthdays: Birthday[] }) {
-  const [month, setMonth] = useState(() => today.slice(0, 7));
-  const schedule = monthSchedule(month, events, birthdays);
-  const name = `${Number(month.slice(5))}월`;
+export default function TwoWeekSchedule({ today, events, birthdays }: { today: string; events: EventItem[]; birthdays: Birthday[] }) {
+  const [start, setStart] = useState(() => weekStart(today));
+  const schedule = twoWeekSchedule(start, events, birthdays);
+  const label = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
 
   return (
     <div className="flex h-full flex-col gap-3">
       <div className="flex items-center justify-center gap-3">
-        <button type="button" aria-label="이전 달" className={navClass} onClick={() => setMonth(addMonths(month, -1))}>
+        <button type="button" aria-label="이전 2주" className={navClass} onClick={() => setStart(addDays(start, -14))}>
           <ChevronLeft className="size-5" />
         </button>
-        <p className="font-medium text-gray-800 dark:text-white/90">{month.slice(0, 4)}년 {name}</p>
-        <button type="button" aria-label="다음 달" className={navClass} onClick={() => setMonth(addMonths(month, 1))}>
+        <p className="font-medium text-gray-800 dark:text-white/90">{label(start)} ~ {label(addDays(start, 13))}</p>
+        <button type="button" aria-label="다음 2주" className={navClass} onClick={() => setStart(addDays(start, 14))}>
           <ChevronRight className="size-5" />
         </button>
       </div>
       <div className="grid flex-1 grid-cols-2 gap-3">
         <Box
-          title={`${name} 행사일정`}
+          title="행사일정"
           today={today}
           groups={schedule.events.map((group) => ({
             ...group,
@@ -58,7 +58,7 @@ export default function MonthSchedule({ today, events, birthdays }: { today: str
             )),
           }))}
         />
-        <Box title={`생일자 ${name}`} today={today} groups={schedule.birthdays.map((group) => ({ ...group, items: [group.items.join(", ")] }))} />
+        <Box title="생일자" today={today} groups={schedule.birthdays.map((group) => ({ ...group, items: [group.items.join(", ")] }))} />
       </div>
     </div>
   );
