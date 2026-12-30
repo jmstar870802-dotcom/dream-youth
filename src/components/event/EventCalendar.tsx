@@ -1,4 +1,4 @@
-// 행사일정 달력(월·주·일, 생일 표시)과 일정 입력 팝업
+// 행사일정 달력(월·주·일, 생일포함 선택)과 일정 입력 팝업
 "use client";
 import { useState, useTransition } from "react";
 import type { EventContentArg } from "@fullcalendar/core";
@@ -8,6 +8,7 @@ import interactionPlugin from "@fullcalendar/interaction";
 import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import { deleteEventAction, saveEventAction } from "@/action/event.action";
+import Checkbox from "@/components/form/input/Checkbox";
 import Button from "@/components/ui/button/Button";
 import { Modal } from "@/components/ui/modal";
 import { addDays, Birthday, birthdayEvents, EVENT_COLORS, EventInput, EventItem, toCalendarEvent } from "@/lib/event";
@@ -27,6 +28,7 @@ const renderEvent = ({ event }: EventContentArg) => (
 
 export default function EventCalendar({ events, birthdays, canEdit }: { events: EventItem[]; birthdays: Birthday[]; canEdit: boolean }) {
   const [year, setYear] = useState(() => Number(today().slice(0, 4))); // 보이는 달력의 첫 해
+  const [showBirthdays, setShowBirthdays] = useState(false);
   const [form, setForm] = useState<Form | null>(null);
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -48,6 +50,9 @@ export default function EventCalendar({ events, birthdays, canEdit }: { events: 
 
   return (
     <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="flex justify-end px-6 pt-4">
+        <Checkbox label="생일포함" checked={showBirthdays} onChange={setShowBirthdays} />
+      </div>
       <div className="custom-calendar">
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
@@ -56,7 +61,7 @@ export default function EventCalendar({ events, birthdays, canEdit }: { events: 
           headerToolbar={{ left: canEdit ? "prev,next addEventButton" : "prev,next", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay" }}
           customButtons={{ addEventButton: { text: "일정 추가 +", click: () => openNew() } }}
           // 한 화면은 길어야 두 해에 걸친다.
-          events={[...events.map(toCalendarEvent), ...birthdayEvents(birthdays, [year, year + 1])]}
+          events={[...events.map(toCalendarEvent), ...(showBirthdays ? birthdayEvents(birthdays, [year, year + 1]) : [])]}
           datesSet={({ start }) => setYear(start.getFullYear())}
           eventContent={renderEvent}
           selectable={canEdit}
