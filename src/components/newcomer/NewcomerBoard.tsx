@@ -2,7 +2,6 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import AttendDatePicker from "@/components/attend/AttendDatePicker";
 import Input from "@/components/form/input/InputField";
 import Label from "@/components/form/Label";
 import SearchSelect from "@/components/member/SearchSelect";
@@ -11,7 +10,8 @@ import { filterStudents, formatDateText, Option } from "@/lib/member";
 import { NewcomerRow } from "@/lib/newcomer";
 
 interface NewcomerBoardProps {
-  date: string;
+  year: number;
+  years: number[]; // 최근 해가 먼저
   dates: string[]; // 최근 주가 먼저
   rows: NewcomerRow[];
   options: { school: Option[]; class: Option[] };
@@ -22,7 +22,7 @@ const cellClass = "whitespace-nowrap border border-gray-200 px-2 py-2 text-cente
 // 고정 열이 가려지지 않도록 배경을 준다.
 const stickyClass = "sticky left-0 z-10 bg-white dark:bg-gray-900";
 
-export default function NewcomerBoard({ date, dates, rows, options }: NewcomerBoardProps) {
+export default function NewcomerBoard({ year, years, dates, rows, options }: NewcomerBoardProps) {
   const router = useRouter();
   const [search, setSearch] = useState({ school: "", classId: "", name: "" });
   const change = (patch: Partial<typeof search>) => setSearch((prev) => ({ ...prev, ...patch }));
@@ -30,10 +30,22 @@ export default function NewcomerBoard({ date, dates, rows, options }: NewcomerBo
 
   return (
     <div className="space-y-4">
-      <AttendDatePicker date={date} label="기준일자" onSelect={(next) => router.push(`/newcomer?date=${next}`, { scroll: false })} />
+      <div className="w-40">
+        <Label htmlFor="year">기준년</Label>
+        <select
+          id="year"
+          value={year}
+          onChange={(e) => router.push(`/newcomer?year=${e.target.value}`, { scroll: false })}
+          className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90"
+        >
+          {years.map((y) => (
+            <option key={y} value={y}>{y}년</option>
+          ))}
+        </select>
+      </div>
       <section className="rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-white/[0.03]">
         <h3 className="mb-3 text-lg font-semibold text-gray-800 dark:text-white/90">
-          새친구 ({shown.length}명) <span className="text-sm font-normal text-gray-500">등록일이 최근 6개월 이내인 학생</span>
+          새친구 ({shown.length}명) <span className="text-sm font-normal text-gray-500">{year}년에 등록한 학생</span>
         </h3>
         <div className="mb-3 grid gap-3 sm:grid-cols-3">
           <div>
