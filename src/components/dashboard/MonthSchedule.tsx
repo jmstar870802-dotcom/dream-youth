@@ -16,7 +16,7 @@ function Box({ title, groups, today }: { title: string; groups: { date: string; 
         {groups.map((group) => (
           <li key={group.label} className={`flex flex-wrap gap-x-2 rounded-lg p-1 text-theme-sm text-gray-800 dark:text-white/90 ${group.date === today ? "bg-brand-50 dark:bg-brand-500/15" : ""}`}>
             <span className="min-w-9 font-medium">{group.label}</span>
-            <ul className="min-w-0 flex-1 space-y-1 break-keep">
+            <ul className="min-w-0 flex-1 space-y-1 break-words break-keep">
               {group.items.map((item, i) => (
                 <li key={i}>{item}</li>
               ))}
