@@ -48,11 +48,13 @@ export default async function AttendPage({
       .filter((m) => m.mngrSe === "T" && m.useYn === "Y")
       .sort((a, b) => a.userName.localeCompare(b.userName, "ko"))
       .map((m) => ({ value: String(m.id), label: m.userName, classId: m.class }));
-    classes = classList.map(({ classId, className }) => ({
-      classId,
-      className,
-      teachers: classTeachers(teachers, classId).names,
-    }));
+    classes = classList
+      .map(({ classId, className }) => ({
+        classId,
+        className,
+        teachers: classTeachers(teachers, classId).names,
+      }))
+      .sort((a, b) => a.className.localeCompare(b.className, "ko", { numeric: true }));
     // 선생님은 담당 반만 남겨 주소로 다른 반을 지정해도 열리지 않게 한다.
     const fixedClassId = teacherClassId(session.user, members);
     if (fixedClassId !== null) classes = classes.filter((c) => c.classId === fixedClassId);
