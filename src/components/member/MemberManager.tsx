@@ -38,7 +38,7 @@ const STICKY: Partial<Record<StickyKey, { cell: string; inner: string }>> = {
 
 export default function MemberManager({ role, title, members, options, points }: MemberManagerProps) {
   const [search, setSearch] = useState({ school: "", classId: "", name: "" });
-  const shown = role === "S" ? filterStudents(members, search) : members;
+  const shown = filterStudents(members, search); // 선생님은 성명만 입력할 수 있다.
   const change = (patch: Partial<typeof search>) => setSearch((prev) => ({ ...prev, ...patch }));
   const [form, setForm] = useState<{ member?: Member } | null>(null);
   const fields = MEMBER_FIELDS[role];
@@ -77,22 +77,24 @@ export default function MemberManager({ role, title, members, options, points }:
         </h3>
         <Button size="sm" buttonType="button" onClick={() => setForm({})}>추가</Button>
       </div>
-      {role === "S" && (
-        <div className="mb-3 grid gap-3 sm:grid-cols-3">
-          <div>
-            <Label htmlFor="searchClass">반</Label>
-            <SearchSelect id="searchClass" value={search.classId} options={options.class ?? []} onChange={(classId) => change({ classId })} />
-          </div>
-          <div>
-            <Label htmlFor="searchSchool">학교명</Label>
-            <SearchSelect id="searchSchool" value={search.school} options={options.school ?? []} onChange={(school) => change({ school })} />
-          </div>
-          <div>
-            <Label htmlFor="searchName">학생명</Label>
-            <Input id="searchName" value={search.name} onChange={(e) => change({ name: e.target.value })} />
-          </div>
+      <div className="mb-3 grid gap-3 sm:grid-cols-3">
+        {role === "S" && (
+          <>
+            <div>
+              <Label htmlFor="searchClass">반</Label>
+              <SearchSelect id="searchClass" value={search.classId} options={options.class ?? []} onChange={(classId) => change({ classId })} />
+            </div>
+            <div>
+              <Label htmlFor="searchSchool">학교명</Label>
+              <SearchSelect id="searchSchool" value={search.school} options={options.school ?? []} onChange={(school) => change({ school })} />
+            </div>
+          </>
+        )}
+        <div>
+          <Label htmlFor="searchName">{role === "S" ? "학생명" : "성명"}</Label>
+          <Input id="searchName" value={search.name} onChange={(e) => change({ name: e.target.value })} />
         </div>
-      )}
+      </div>
       <div className="max-h-[65svh] overflow-auto rounded-xl border border-gray-200 dark:border-gray-800">
         <Table>
           <TableHeader className="sticky top-0 z-20">
