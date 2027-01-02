@@ -3,7 +3,7 @@ import { splitAttendance } from "@/lib/attend";
 import type { Member } from "@/lib/member";
 import type { AttendMaster, ClassInfo } from "@/types/types";
 
-const LEVELS = [["M", "중학교"], ["H", "고등학교"]] as const; // 학교 코드의 코드연결1. N은 예비중, Z와 그 밖의 값은 해당없음
+const LEVELS = [["M", "중학교"], ["H", "고등학교"]] as const; // 학교 코드의 코드연결1. N은 예비중학(중학교 1학년으로 센다), Z와 그 밖의 값은 해당없음
 
 export interface GradeCount {
   label: string;
@@ -31,26 +31,24 @@ export function buildDashboard(base: string, members: Member[], classes: ClassIn
   const { present, absent } = splitAttendance(base, members, classes, records.filter((r) => r.attendDate === base));
   const registered = present.length + absent.length;
 
-  // 학년별 출석. 학교의 중·고 구분과 학년(1~3)으로 나누며, 예비중이 아닌 나머지(해당없음)는 세지 않는다.
+  // 학년별 출석. 학교의 중·고 구분과 학년(1~3)으로 나누며, 예비중학은 학년과 관계없이 중학교 1학년이며, 해당없음은 세지 않는다.
   const memberOf = new Map(members.map((m) => [m.id, m]));
   const levelOf = new Map(schools.map((s) => [s.cdSysDef, s.cdConn1]));
   const row = (label: string) => ({ label, present: 0, total: 0 });
   const rows = new Map<string, ReturnType<typeof row>>(LEVELS.flatMap(([level, name]) => [1, 2, 3].map((g) => [`${level}${g}`, row(`${name} ${g}학년`)] as const)));
-  const preMiddle = row("예비중");
   for (const [list, isPresent] of [[present, 1], [absent, 0]] as const) {
     for (const { memberId } of list) {
       const m = memberOf.get(memberId);
       const level = levelOf.get(m?.school ?? "");
-      const target = level === "N" ? preMiddle : rows.get(`${level}${m?.grade}`);
+      const target = rows.get(level === "N" ? "M1" : `${level}${m?.grade}`);
       if (!target) continue;
       target.total += 1;
       target.present += isPresent;
     }
   }
-  // 고등학교·중학교 출석 인원. 학년별 인원을 합치며, 예비중은 중학교에 넣는다.
+  // 고등학교·중학교 출석 인원. 학년별 인원을 합친다.
   const rates = ([["고등학교", "H"], ["중학교", "M"]] as const).map(([label, level]) => {
     const list = [1, 2, 3].map((g) => rows.get(`${level}${g}`)!);
-    if (level === "M") list.push(preMiddle);
     const sum = (key: "present" | "total") => list.reduce((n, r) => n + r[key], 0);
     const total = sum("total");
     return { label, present: sum("present"), total, grades: list.filter((g) => g.total > 0) };
